@@ -853,6 +853,7 @@
         </div>
         <div id="p-title-live" style="display:none;font-family:var(--font-d);font-size:8px;margin-bottom:6px;letter-spacing:1px;"></div>
         <div class="profile-nick" id="p-nickname">Гравець</div>
+        <button onclick="openRename()" style="margin:4px auto 6px;display:block;background:none;border:1px solid var(--border);border-radius:6px;color:var(--gold);font-size:11px;padding:4px 10px;cursor:pointer">✏️ Змінити нікнейм</button>
         <div class="profile-level" id="p-level">LVL 1</div>
         <div class="profile-joined" id="p-joined">В грі з 2025</div>
         <div class="xp-section">
@@ -1644,6 +1645,7 @@ async function loadInventoryFromFirebase(){
   grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--dim)">⏳ Завантаження...</div>';
   try{
     const {getDocs,collection}=await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+    await giveFreeRename();
     const snap=await getDocs(collection(window._db,'inventory',uid,'items'));
     if(snap.empty){
       invItems=[];
@@ -1695,7 +1697,7 @@ function renderInv(){
       const btnCls=isListed||isRented?'inv-sell-btn cancel':'inv-sell-btn';
       const disabled=isRented?'disabled style="opacity:.5;cursor:not-allowed"':'';
       const listInfo=isListed?`<div style="font-size:10px;color:var(--green);margin-bottom:4px">На продажу: ${item.listPrice||0} ${item.listCurr||''}</div>`:'';
-      return`<div class="inv-card ${isListed?'listed':isRented?'rented':''}">${badge}${getItemSVG(item)}<div class="inv-card-name" style="${isSpecial?'color:'+specColor:''}">${item.itemName||item.name||'—'}</div><div class="inv-card-meta" style="color:${specColor}">${isSpecial?SPECIAL_ITEMS[type].label:rl(rarity)}</div>${listInfo}<button class="${btnCls}" ${disabled} onclick="openSellModal('${item.id}')">${btnTxt}</button></div>`;
+      return`<div class="inv-card ${isListed?'listed':isRented?'rented':''}">${badge}${getItemSVG(item)}<div class="inv-card-name" style="${isSpecial?'color:'+specColor:''}">${item.itemName||item.name||'—'}</div><div class="inv-card-meta" style="color:${specColor}">${isSpecial?SPECIAL_ITEMS[type].label:rl(rarity)}</div>${listInfo}${type==='nickname_change'&&!isListed&&!isRented?`<button class="inv-sell-btn" style="margin-bottom:6px" onclick="openRename()">Використати</button>`:''}${item.source==='gift'?'':`<button class="${btnCls}" ${disabled} onclick="openSellModal('${item.id}')">${btnTxt}</button>`}</div>`;
     }).join('');
 }
 
@@ -2473,6 +2475,88 @@ window.clanAction=async function(action,targetUid,clanId,nick){
   }catch(e){showToast('Помилка: '+e.message,'error');}
 };
 window.openClanManagePanel=function(){showToast('Управління кланом — доступно в грі','');};
+</script>
+
+<!-- ЗМІНА НІКНЕЙМА: той самий предмет і ті самі поля, що й у грі -->
+<div id="rename-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:380px;text-align:center">
+    <div style="font-size:18px;color:var(--gold);margin-bottom:6px">Зміна нікнейма</div>
+    <div id="rename-count" style="font-size:12px;color:var(--dim);margin-bottom:14px"></div>
+    <input class="auth-input" id="rename-input" type="text" maxlength="16" placeholder="Новий нікнейм (3-16 символів)">
+    <div id="rename-error" style="min-height:18px;font-size:12px;color:#e05050;margin:8px 0"></div>
+    <div style="display:flex;gap:10px">
+      <button onclick="closeRename()" style="flex:1;padding:10px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--dim);cursor:pointer">Скасувати</button>
+      <button id="rename-ok" onclick="doRename()" style="flex:1;padding:10px;background:var(--gold);border:0;border-radius:8px;color:#111;font-weight:700;cursor:pointer">Змінити</button>
+    </div>
+  </div>
+</div>
+<script>
+const FS='https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// Одна безкоштовна зміна на акаунт: позначка freeNickGiven спільна для гри й сайту
+async function giveFreeRename(){
+  const u=window._currentUser; if(!u) return;
+  const {doc,runTransaction}=await import(FS);
+  const me=doc(window._db,'players',u.uid);
+  try{
+    await runTransaction(window._db,async t=>{
+      const p=await t.get(me);
+      if(!p.exists()||p.data().freeNickGiven) return;
+      t.set(doc(window._db,'inventory',u.uid,'items','free_nickname'),{itemType:'nickname_change',itemName:'Зміна нікнейму',
+        itemRarity:'rare',isListed:false,isRented:false,source:'gift',createdAt:new Date()});
+      t.update(me,{freeNickGiven:true});
+    });
+  }catch(e){console.warn('Безкоштовна зміна нікнейма:',e.message);}
+}
+
+async function renameTickets(){
+  const {getDocs,collection}=await import(FS);
+  const s=await getDocs(collection(window._db,'inventory',window._currentUser.uid,'items'));
+  return s.docs.filter(d=>d.data().itemType==='nickname_change'&&!d.data().isListed&&!d.data().isRented);
+}
+
+window.openRename=async function(){
+  if(!window._currentUser){showToast('Спершу увійди в акаунт','error');return;}
+  document.getElementById('rename-error').textContent='';
+  document.getElementById('rename-input').value='';
+  document.getElementById('rename-count').textContent='Перевіряю інвентар…';
+  document.getElementById('rename-ok').disabled=true;
+  document.getElementById('rename-modal').style.display='flex';
+  try{
+    await giveFreeRename();
+    const n=(await renameTickets()).length;
+    document.getElementById('rename-count').textContent=n>0?'Залишилося змін: '+n:'Немає предмета «Зміна нікнейму». Купити його можна в грі: Інвентар.';
+    document.getElementById('rename-ok').disabled=n===0;
+  }catch(e){document.getElementById('rename-count').textContent='Помилка: '+e.message;}
+};
+window.closeRename=function(){document.getElementById('rename-modal').style.display='none';};
+
+window.doRename=async function(){
+  const nick=document.getElementById('rename-input').value.trim();
+  const err=document.getElementById('rename-error'),ok=document.getElementById('rename-ok');
+  err.textContent='';
+  if(!/^[\p{L}\p{N}_-]{3,16}$/u.test(nick)){err.textContent='3-16 символів: літери, цифри, _ та -';return;}
+  ok.disabled=true;
+  try{
+    const {doc,getDocs,collection,query,where,limit,runTransaction}=await import(FS);
+    const uid=window._currentUser.uid;
+    const same=await getDocs(query(collection(window._db,'players'),where('nickname','==',nick),limit(2)));
+    if(same.docs.some(d=>d.id!==uid)){err.textContent='Такий нікнейм уже зайнятий';ok.disabled=false;return;}
+    const ticket=(await renameTickets())[0];
+    if(!ticket){err.textContent='Немає предмета «Зміна нікнейму»';return;}
+    await runTransaction(window._db,async t=>{
+      const item=await t.get(ticket.ref);
+      if(!item.exists()||item.data().isListed) throw new Error('Предмет уже використано');
+      t.delete(ticket.ref);
+      t.update(doc(window._db,'players',uid),{nickname:nick});
+    });
+    ['p-nickname','p-nickname-cos'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=nick;});
+    if(window._lastData) window._lastData.nickname=nick;
+    closeRename();
+    showToast('Нікнейм змінено: '+nick,'success');
+    if(document.getElementById('tab-inventory').style.display!=='none') loadInventoryFromFirebase();
+  }catch(e){err.textContent='Помилка: '+e.message;ok.disabled=false;}
+};
 </script>
 
 </body>
