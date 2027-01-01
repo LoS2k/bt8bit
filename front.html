@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script defer src="/_vercel/insights/script.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1626">
+<title>Глобальна мапа кланів: Tanks Battles 3D</title>
+<meta name="description" content="Клани Tanks Battles 3D борються за країни. Сезон, власники, таблиця очок, турнір 1 × 1 і сітка плейоф.">
+<link rel="canonical" href="https://www.tanksbattles3d.win/front.html">
+<meta property="og:title" content="Глобальна мапа кланів: Tanks Battles 3D">
+<meta property="og:description" content="Хто володіє країною сьогодні, хто веде в сезоні й коли наступні бої.">
+<meta property="og:image" content="https://www.tanksbattles3d.win/assets/og.jpg">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="favicon-192.png">
+<link rel="stylesheet" href="assets/tb3d.css">
+<link rel="stylesheet" href="assets/home.css">
+<style>
+main{padding-bottom:90px}
+.intro{padding:clamp(34px,5vw,64px) 0 22px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.intro h1{font-size:clamp(46px,7vw,88px);line-height:.95;margin:0}
+.clock{font:800 clamp(24px,3vw,34px)/1.1 var(--cond);color:var(--gold);margin:0}.clock small{display:block;font:600 17px/1.4 var(--sans);color:var(--steel)}
+.field{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 34px;align-items:start}
+.sea{background:#0c1e30;padding:10px}.sea svg{display:block;width:100%;height:auto}
+.land{cursor:pointer}.land text{font-family:var(--sans);text-anchor:middle;fill:#eef3f8;font-weight:600;font-size:15px;pointer-events:none}
+.land .tag{font:800 24px var(--cond)}.land.now .tag{fill:var(--gold)}
+.land polygon{stroke:#28466a;stroke-width:3}.land.now polygon{stroke:var(--gold);stroke-width:5}.land:hover polygon,.land:focus polygon,.land[aria-pressed=true] polygon{stroke:#fff}.land:focus{outline:none}
+.about h2,.cols h2{font-size:34px;line-height:1;margin:0 0 8px}.about p{margin:0 0 12px}.about .pay{color:var(--gold);font-weight:600}
+.list{list-style:none;margin:0 0 24px;padding:0}.list li{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.list li b{font:800 24px/1 var(--cond);color:var(--gold);min-width:1.4em}.list li span{flex:1;min-width:0;overflow-wrap:anywhere}.list li em{font-style:normal;color:var(--steel);white-space:nowrap}.list li strong{font:800 25px/1 var(--cond);color:var(--snow);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px 34px;margin-top:54px}
+.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:center;grid-column:1/-1}.tree>div{display:grid;gap:12px;grid-template-rows:auto 1fr;height:100%}.tree .run{display:grid;gap:12px;align-content:space-around}
+.tree h3{font:700 20px/1 var(--cond);color:var(--steel);margin:0}
+.pair{background:var(--deck)}.pair p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 12px;min-height:25px;color:var(--steel)}.pair p+p{border-top:1px solid var(--line)}.pair .won{color:var(--gold);font-weight:700}
+.cols section{padding:0;margin:0;min-width:0}
+.rules{margin-top:54px;max-width:70ch}.rules h2{font-size:34px;margin:0 0 8px}
+.off{padding:22px 0;color:var(--steel);font-size:20px}
+@media(max-width:900px){.field,.cols{grid-template-columns:1fr}.about{margin-top:26px}}
+@media(max-width:620px){.tree{grid-template-columns:1fr}.tree>div{height:auto}}
+</style>
+</head>
+<body class="pad">
+<script src="assets/tb3d.js"></script>
+<main class="wrap">
+<div class="intro"><h1 data-uk="Глобальна мапа" data-en="Global map">Глобальна мапа</h1><p class="clock" id="clock" aria-live="polite"></p></div>
+<div id="off" class="off" hidden></div>
+<div id="all" hidden>
+  <div class="field"><div class="sea" id="sea"></div><div class="about" id="about"></div></div>
+  <div class="cols"><section><h2 data-uk="Таблиця сезону" data-en="Season table">Таблиця сезону</h2><ol class="list" id="clans"></ol></section>
+  <section><h2 data-uk="Дуелі 1 × 1" data-en="Duels 1 × 1">Дуелі 1 × 1</h2><ol class="list" id="duels"></ol></section>
+  <section style="grid-column:1/-1"><h2 data-uk="Плейоф сезону" data-en="Season playoffs">Плейоф сезону</h2><div class="tree" id="tree"></div></section>
+  <section style="grid-column:1/-1"><h2 data-uk="Останні зміни на мапі" data-en="Latest changes">Останні зміни на мапі</h2><ul class="list" id="log"></ul></section></div>
+  <div class="rules"><h2 data-uk="Як це працює" data-en="How it works">Як це працює</h2>
+  <p data-uk="Сезон триває два місяці й проходить в одній країні. У понеділок, середу та п'ятницю з 19:00 до 21:00 за Києвом клани виходять 5 на 5. Перемога дає 3 очки, нічия й поразка 1. Хто набрав найбільше, володіє країною до наступного ігрового дня, а дохід щодоби йде в казну клану." data-en="A season lasts two months and is fought over one country. On Monday, Wednesday and Friday from 19:00 to 21:00 Kyiv time clans fight 5 v 5. A win gives 3 points, a draw or a loss 1. The top clan owns the country until the next game day and its daily income goes to the clan vault."></p>
+  <p data-uk="У неділю в той самий час турнір 1 на 1: обом дають однаковий танк. В останні три дні сезону вісім найкращих кланів грають на виліт, і переможець забирає країну з постійним доходом." data-en="On Sunday at the same time there is a 1 v 1 tournament with identical tanks. In the last three days of the season the eight best clans play elimination, and the winner keeps the country and its income."></p></div>
+</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), en = () => tbLang() === 'en', T = (u, e) => en() ? e : u;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const GOODS = { coins: ['кредитів', 'credits'], gold: ['золота', 'gold'], metal: ['металу', 'metal'], oil: ['нафти', 'oil'] };
+  const KIND = { clan: ['Битви кланів 5 × 5', 'Clan battles 5 × 5'], duel: ['Турнір 1 × 1', '1 × 1 tournament'], final0: ['Чвертьфінали', 'Quarter-finals'], final1: ['Півфінали', 'Semi-finals'], final2: ['Фінал сезону', 'Season final'] };
+  const num = n => Number(n || 0).toLocaleString('uk-UA'), day = k => k ? `${k.slice(6)}.${k.slice(4, 6)}` : '';
+  const name = c => en() ? c.en : c.uk, clan = c => `[${esc(c.tag)}] ${esc(c.name)}`;
+  const tint = id => { let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return `hsl(${h % 360} 42% 36%)`; };
+  let S = null, pick = null, shift = 0;
+
+  function map() {
+    const W = 104, H = 120, pts = (x, y, k = 1) => [[0, -H / 2], [W / 2, -H / 4], [W / 2, H / 4], [0, H / 2], [-W / 2, H / 4], [-W / 2, -H / 4]].map(([a, b]) => `${(x + a * k).toFixed(1)},${(y + b * k).toFixed(1)}`).join(' ');
+    $('sea').innerHTML = `<svg viewBox="40 -66 600 512" role="group" aria-label="${T('Мапа країн', 'Map of countries')}">` + S.countries.map(c => {
+      const x = c.at[0] * W + (c.at[1] % 2) * W / 2, y = c.at[1] * H * .77, now = c.id === S.season.country;
+      return `<g class="land${now ? ' now' : ''}" data-id="${c.id}" role="button" tabindex="0" aria-pressed="${c.id === pick}" aria-label="${esc(name(c))}"><polygon points="${pts(x, y, .95)}" fill="${c.owner ? tint(c.owner.id) : now ? '#4a3c18' : '#16304c'}"/>
+        <text x="${x}" y="${y - 8}"${name(c).length > 11 ? ' textLength="90" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(name(c))}</text><text class="tag" x="${x}" y="${y + 22}">${c.owner ? esc(c.owner.tag) : now ? T('сезон', 'season') : ''}</text></g>`;
+    }).join('') + '</svg>';
+  }
+  const rows = (list, who) => list.map((c, i) => `<li><b>${i + 1}</b><span>${who(c)}</span><em>${c.wins} / ${c.battles}</em><strong>${num(c.points)}</strong></li>`).join('');
+  const none = (u, e) => `<li><span>${T(u, e)}</span></li>`;
+  function about() {
+    const c = S.countries.find(x => x.id === pick), here = pick === S.season.country, today = S.today && here && S.today.clans.length ? S.today.clans.slice(0, 6) : null;
+    $('about').innerHTML = `<h2>${esc(name(c))}</h2><p class="pay">${T('За добу', 'Per day')}: ${Object.entries(c.income).map(([k, v]) => num(v) + ' ' + T(...GOODS[k])).join(', ')}</p>
+      <p>${c.owner ? `${T('Власник', 'Owner')}: <b>${clan(c.owner)}</b>${c.by === 'season' ? T(', чемпіон сезону', ', season champion') : T(' з ', ' since ') + day(c.since)}` : T('Власника ще немає', 'No owner yet')}</p>
+      ${today ? `<h2>${T('Сьогодні', 'Today')}</h2><ol class="list">${rows(today, clan)}</ol>` : ''}
+      <h2>${T('Найближчі бої', 'Upcoming battles')}</h2><ul class="list">${S.next.map(n => `<li><span>${T(...KIND[n.kind])}</span><em>${new Date(n.start).toLocaleString(en() ? 'en-GB' : 'uk-UA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</em></li>`).join('')}</ul>`;
+  }
+  function rest() {
+    $('clans').innerHTML = rows(S.season.clans.slice(0, 12), clan) || none('Очок ще ніхто не набрав', 'No points yet');
+    $('duels').innerHTML = rows(S.season.duels.slice(0, 12), p => esc(p.nick)) || none('Дуелей ще не було', 'No duels yet');
+    const br = S.season.bracket, head = [['Чвертьфінали', 'Quarter-finals'], ['Півфінали', 'Semi-finals'], ['Фінал', 'Final']];
+    const line = (p, k) => { const c = p && p[k]; return `<p class="${c && p.winner && p.winner.id === c.id ? 'won' : ''}"><span>${c ? clan(c) : p ? T('без суперника', 'bye') : ''}</span><span>${c ? p['w' + k] : ''}</span></p>`; };
+    $('tree').innerHTML = head.map((h, r) => `<div><h3>${T(...h)}</h3><div class="run">${Array.from({ length: 4 >> r }, (_, i) => { const p = br && br[r] && br[r][i]; return `<div class="pair">${line(p, 'a')}${line(p, 'b')}</div>`; }).join('')}</div></div>`).join('');
+    $('log').innerHTML = S.log.map(l => { const c = S.countries.find(x => x.id === l.country); return `<li><b>${day(l.day)}</b><span>${clan(l)}</span><em>${esc(name(c))}${l.by === 'season' ? T(', перемога в сезоні', ', season win') : ''}</em></li>`; }).join('') || none('Мапа ще чиста: перші бої попереду', 'The map is still empty: first battles are ahead');
+  }
+  function tick() {
+    if (!S) return;
+    const now = Date.now() + shift, n = S.next.find(x => x.end > now);
+    if (!n) return;
+    const on = n.start <= now, s = Math.max(0, Math.floor(((on ? n.end : n.start) - now) / 1000)), d = Math.floor(s / 86400), p = v => String(v).padStart(2, '0');
+    $('clock').innerHTML = `<small>${T(...KIND[n.kind])} ${on ? T('тривають, до кінця', 'are live, ends in') : T('через', 'in')}</small>${d ? d + T(' дн ', ' d ') : ''}${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+  }
+  const show = () => { if (!S) return; map(); about(); rest(); tick(); };
+  const choose = e => { const g = e.target.closest('.land'); if (!g || e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); pick = g.dataset.id; map(); about(); $('sea').querySelector(`[data-id="${pick}"]`).focus({ preventScroll: true }); };
+  $('sea').onclick = choose; $('sea').onkeydown = choose;
+  async function load() {
+    try {
+      const r = await fetch('/api/front'); if (!r.ok) throw 0;
+      S = await r.json(); if (!S.season) throw 0;
+      shift = Math.abs(S.now - Date.now()) > 90000 ? S.now - Date.now() : 0;
+      pick = pick || S.season.country; $('off').hidden = true; $('all').hidden = false; show();
+    } catch { if (!S) { $('off').hidden = false; $('off').textContent = T('Сервер мапи ще налаштовується. Зазирни трохи пізніше.', 'The map server is being set up. Please check back later.'); } }
+  }
+  addEventListener('tb-lang', show); setInterval(tick, 1000); setInterval(() => document.hidden || load(), 60000); load();
+})();
+</script>
+</body>
+</html>

@@ -1,8 +1,18 @@
 {
   "rewrites": [
-    { "source": "/assets/:path*", "destination": "/:path*" }
+    {
+      "source": "/assets/:path*",
+      "destination": "/:path*"
+    }
   ],
   "crons": [
-    { "path": "/api/erase-accounts", "schedule": "20 2 * * *" }
+    {
+      "path": "/api/erase-accounts",
+      "schedule": "20 2 * * *"
+    },
+    {
+      "path": "/api/front?do=daily",
+      "schedule": "15 0 * * *"
+    }
   ]
 }

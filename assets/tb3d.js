@@ -2,7 +2,7 @@
 (() => {
   const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   const links = [
-    ['tanks', 'Танки', 'Tanks'], ['index.html#modes', 'Режими', 'Modes'], ['index.html#rating', 'Рейтинг', 'Leaderboard'],
+    ['tanks', 'Танки', 'Tanks'], ['index.html#modes', 'Режими', 'Modes'], ['index.html#rating', 'Рейтинг', 'Leaderboard'], ['front', 'Мапа кланів', 'Clan map'],
     ['forum', 'Форум', 'Forum'], ['market', 'Ринок', 'Market'], ['gallery', 'Галерея', 'Gallery'], ['workshop', 'Майстерня', 'Workshop'], ['support', 'Підтримка', 'Support']
   ];
   const href = p => p.includes('.html') ? p : p + '.html';
