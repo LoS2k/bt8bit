@@ -21,6 +21,7 @@
   import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, orderBy,
     limit, getDocs, where, increment, serverTimestamp }
     from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  import { confirmed, welcome } from './assets/verify.js';
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
 
   const firebaseConfig = {
@@ -95,6 +96,7 @@
     finally{ setAuthLoading(false); }
   };
 
+  window.tbConfirmed=()=>confirmed(auth.currentUser,auth);
   window.registerEmail=async()=>{
     const email=document.getElementById('email-input').value.trim();
     const password=document.getElementById('password-input').value;
@@ -106,6 +108,7 @@
     try{
       const cred=await createUserWithEmailAndPassword(auth,email,password);
       await updateProfile(cred.user,{displayName:nickname});
+      welcome(cred.user,auth).then(()=>showToast('Ми надіслали лист на '+email+'. Підтверди пошту, щоб писати на форумі')).catch(()=>{});
     }
     catch(e){ showAuthError('register-error', translateFirebaseError(e.code)); }
     finally{ setAuthLoading(false); }
@@ -1543,6 +1546,7 @@ window.confirmListing=async function(){
   if(!price||price<1){showToast('Введи ціну!','error');return;}
   const uid=(window._currentUser||_currentUser)?.uid;
   if(!uid){showToast('Потрібно увійти!','error');return;}
+  if(!await window.tbConfirmed()) return;
   const btn=document.querySelector('#sell-modal button[onclick="confirmListing()"]');
   if(btn){btn.disabled=true;btn.textContent='...';}
   try{

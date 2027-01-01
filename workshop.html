@@ -581,6 +581,7 @@ import {
   serverTimestamp, onSnapshot
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { confirmed } from './assets/verify.js';
 
 const fbCfg = {
   apiKey:"AIzaSyC3VbYFS0AfyY9TquptvezYu66w-djUkiw",
@@ -1046,6 +1047,8 @@ async function submitUpload() {
   const name = document.getElementById('upload-name').value.trim();
   const desc = document.getElementById('upload-desc').value.trim();
   if (!name || name.length < 3) { showToast('❌ Введи назву (мін. 3 символи)', 'error'); return; }
+  if (!currentUser) { showToast('❌ Потрібно увійти!', 'error'); return; }
+  if (!await confirmed(currentUser, auth)) return;
 
   const btn = document.getElementById('submit-btn');
   btn.textContent = '⏳ Завантаження...';

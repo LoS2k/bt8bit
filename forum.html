@@ -560,6 +560,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { confirmed } from './assets/verify.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
   query, orderBy, limit, where, increment, onSnapshot, serverTimestamp, startAfter
@@ -909,6 +910,7 @@ window.submitComment = async function(type, parentId) {
   if (!ta) return;
   const text = ta.value.trim();
   if (!text || text.length < 3) { showToast('Коментар занадто короткий','error'); return; }
+  if (!await confirmed(u, auth)) return;
 
   const btn = ta.parentElement?.querySelector('.btn-submit-comment');
   if (btn) { btn.disabled = true; btn.textContent = '...'; }
@@ -993,6 +995,7 @@ window.submitPost = async function() {
 
   if (!title || title.length < 5) { showMsg('Заголовок занадто короткий (мін. 5 символів)', false); return; }
   if (!body || body.length < 10)  { showMsg('Текст занадто короткий (мін. 10 символів)', false); return; }
+  if (!await confirmed(u, auth)) return;
 
   const btn = document.querySelector('.btn-publish');
   btn.disabled = true; btn.textContent = '...';

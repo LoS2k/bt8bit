@@ -1,6 +1,6 @@
 // Живі дані: відвідування, рейтинг, новини
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getFirestore, doc, getDoc, setDoc, increment, collection, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 const db = getFirestore(initializeApp({ apiKey: 'AIzaSyC3VbYFS0AfyY9TquptvezYu66w-djUkiw', authDomain: 'tanksbattles3d.firebaseapp.com', projectId: 'tanksbattles3d', storageBucket: 'tanksbattles3d.firebasestorage.app', messagingSenderId: '626439210789', appId: '1:626439210789:web:3445ea49a9196e08e27ccc' }));
 const $ = id => document.getElementById(id), T = (u, e) => tbLang() === 'en' ? e : u, num = n => Math.round(n || 0).toLocaleString(T('uk-UA', 'en'));
 const el = (tag, text, cls) => { const x = document.createElement(tag); if (text != null) x.textContent = text; if (cls) x.className = cls; return x; };
@@ -8,10 +8,7 @@ const el = (tag, text, cls) => { const x = document.createElement(tag); if (text
 async function visits() {
   const day = new Date().toISOString().slice(0, 10), first = k => { try { if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); return true; } catch { return false; } };
   const ever = first('bt8bit_ever_visited'), today = first('bt8bit_visited_' + day);
-  await Promise.all([
-    setDoc(doc(db, 'siteStats', 'main'), { totalVisits: increment(1), ...(ever && { uniqueVisitors: increment(1) }) }, { merge: true }),
-    setDoc(doc(db, 'siteStats', 'daily_' + day), { date: day, visits: increment(1), ...(today && { uniqueToday: increment(1) }) }, { merge: true })
-  ]);
+  await fetch('/api/pulse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ever, today }) });
 }
 
 let players = null, news = null;

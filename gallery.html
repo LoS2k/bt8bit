@@ -228,6 +228,7 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { confirmed } from './assets/verify.js';
 import { getAuth, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc,
@@ -354,6 +355,7 @@ window.sortGallery = function(val) {
 window.toggleLike = async function(id) {
   const photo = allPhotos.find(p => p.id === id);
   if (!photo) return;
+  if (!currentUser) { showToast('Увійди, щоб поставити лайк','error'); return; }
 
   const wasLiked = likedSet.has(id);
   const delta = wasLiked ? -1 : 1;
@@ -457,6 +459,8 @@ dropZone.addEventListener('drop', e => {
 
 window.uploadPhoto = async function() {
   if (!uploadFile) { showToast('Обери фото','error'); return; }
+  if (!currentUser) { showToast('Потрібно увійти!','error'); return; }
+  if (!await confirmed(currentUser, auth)) return;
   const caption = document.getElementById('upload-caption').value.trim();
 
   const btn = document.getElementById('upload-submit');
