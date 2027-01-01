@@ -7,6 +7,7 @@
 // GET  /api/front             стан мапи для всіх
 // GET  /api/front?do=daily    щоденний підсумок (Vercel Cron)
 // POST /api/front {do:'battle'} результат бою від сервера гри, заголовок x-war-key
+// POST /api/front {do:'cup'|'join'} недільний турнір 1×1: чи записаний гравець, запис; заголовок Authorization
 // POST /api/front {do:'vault'|'give'} казна клану, заголовок Authorization: Bearer <вхід гравця>
 
 const crypto = require('crypto');
@@ -15,6 +16,7 @@ const PROJECT = 'tanksbattles3d', ZONE = 'Europe/Kyiv';
 const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
 const API = 'https://firestore.googleapis.com/v1/';
 const OPEN = 19, CLOSE = 21, GRACE = 15 * 60000;          // ігрове вікно за Києвом; бій, що почався у вікні, ще зарахуємо
+const CUP = { from: 18, to: 20, end: 22 };                 // турнір 1×1 щонеділі: запис, початок і кінець боїв
 const WIN = 3, DRAW = 1, LOSS = 1, BOT_WIN = 1, BOT_CAP = 5, PAIR_CAP = 6;
 const LIMIT = { coins: 20000, gold: 100, metal: 600, oil: 5 };      // найбільше одному гравцю на тиждень
 const KINDS = Object.keys(LIMIT);
@@ -66,13 +68,14 @@ function season(key) {
   const last = nextKey(half === 5 ? `${y + 1}0101` : `${y}${String(half * 2 + 3).padStart(2, '0')}01`, -1);
   return { id: `${y}_${half + 1}`, n: n + 1, country: COUNTRIES[((n % COUNTRIES.length) + COUNTRIES.length) % COUNTRIES.length].id, first, last };
 }
-// Що грають цього дня: clan - битви 5×5, duel - 1×1, final0..2 - чверть, пів і фінал
+// Що грають клани цього дня: clan - битви 5×5, final0..2 - чверть, пів і фінал
 function kind(key) {
   const s = season(key);
   for (let i = 0; i < 3; i++) if (key === nextKey(s.last, i - 2)) return 'final' + i;
   const d = weekday(key);
-  return d === 1 || d === 3 || d === 5 ? 'clan' : d === 0 ? 'duel' : '';
+  return d === 1 || d === 3 || d === 5 ? 'clan' : '';
 }
+const sunday = key => nextKey(key, (7 - weekday(key)) % 7);             // ця неділя або найближча
 function upcoming(now, count = 4) {
   const list = [];
   for (let key = kyiv(now).key, i = 0; i < 30 && list.length < count; i++, key = nextKey(key)) {
@@ -83,7 +86,7 @@ function upcoming(now, count = 4) {
 }
 
 // ---------- правила ----------
-const freshSeason = key => { const s = season(key); return { id: s.id, n: s.n, country: s.country, first: s.first, last: s.last, clans: {}, days: {}, duels: {}, bracket: null, champion: null }; };
+const freshSeason = key => { const s = season(key); return { id: s.id, n: s.n, country: s.country, first: s.first, last: s.last, clans: {}, days: {}, cups: {}, bracket: null, champion: null }; };
 const top = (map, n = 1) => Object.entries(map).filter(([, v]) => v.points > 0)
   .sort(([ka, a], [kb, b]) => b.points - a.points || b.wins - a.wins || a.battles - b.battles || (ka < kb ? -1 : 1)).slice(0, n).map(([id, v]) => ({ id, ...v }));
 const card = c => c && { id: c.id, tag: c.tag, name: c.name };
@@ -107,9 +110,6 @@ function settle(world, s, now) {
       const w = top(day.clans)[0];
       day.winner = card(w) || null;
       if (w) own(current.country, w, key, 'day');
-    } else if (day.kind === 'duel') {
-      day.winners = top(day.players || {}, 3).map(p => ({ id: p.id, nick: p.nick, tag: p.tag, points: p.points }));
-      day.winners.forEach((p, i) => pay.push({ uid: p.id, give: DUEL_PRIZE[i] }));
     } else if (day.kind.startsWith('final')) {
       const r = +day.kind[5];
       current.bracket = current.bracket || seed(current);
@@ -125,6 +125,14 @@ function settle(world, s, now) {
       else if (round[0] && round[0].winner) { current.champion = round[0].winner; own(current.country, round[0].winner, key, 'season'); }
     }
   };
+  const closeCup = key => {
+    const cup = current.cups[key];
+    if (!cup || cup.winners) return;
+    cup.winners = top(cup.players, 3).map(p => ({ id: p.id, nick: p.nick, points: p.points, wins: p.wins, battles: p.battles }));
+    cup.winners.forEach((p, i) => pay.push({ uid: p.id, give: DUEL_PRIZE[i] }));
+    cup.count = Object.keys(cup.reg).length; cup.reg = {}; cup.pairs = {}; cup.seen = [];
+    if (cup.winners.length) world.cup = { day: key, winners: cup.winners };
+  };
   const order = () => top(current.clans, 999).map(c => c.id), rank = c => { const i = order().indexOf(c.id); return i < 0 ? 999 : i; };
   const own = (country, c, key, by) => {
     world.countries[country] = { owner: card(c), since: key, by };
@@ -138,38 +146,56 @@ function settle(world, s, now) {
   while (world.at < today && guard++ < 120) {
     if (season(world.at).id !== current.id) current = freshSeason(world.at);
     if (kind(world.at)) closeDay(world.at);
+    closeCup(world.at);
     world.at = nextKey(world.at);
     earn(world.at);
   }
   if (season(today).id !== current.id) { world.past = [{ id: current.id, country: current.country, champion: current.champion }, ...(world.past || [])].slice(0, 20); current = freshSeason(today); }
   const k = kind(today);
   if (k && now >= moment(today, CLOSE) + GRACE) closeDay(today);
+  if (now >= moment(today, CUP.end) + GRACE) closeCup(today);
   if (k.startsWith('final') && !current.bracket) current.bracket = seed(current);
   return { season: current, pay, income };
 }
 
+const res = (b, side) => b.winner < 0 ? 0 : b.winner === side ? 1 : -1;
+const price = r => r > 0 ? WIN : r === 0 ? DRAW : LOSS;
+const add = (map, id, info, points, r) => {
+  const v = map[id] || (map[id] = { points: 0, wins: 0, battles: 0 });
+  Object.assign(v, info); v.points += points; v.battles++; if (r > 0) v.wins++;
+};
+const cupOf = (s, key) => s.cups[key] || (s.cups[key] = { reg: {}, players: {}, pairs: {}, seen: [] });
+
+// Запис на турнір: лише в неділю з 18:00 до 20:00. Повертає помилку або ''
+function enter(s, uid, nick, now) {
+  const today = kyiv(now).key;
+  if (weekday(today) !== 0 || now < moment(today, CUP.from) || now >= moment(today, CUP.to)) return 'REG_CLOSED';
+  cupOf(s, today).reg[uid] = nick;
+  return '';
+}
+// Дуель зараховуємо лише між двома записаними гравцями
+function countDuel(s, b, now) {
+  const today = kyiv(now).key, cup = s.cups[today];
+  if (!cup || cup.winners || now < moment(today, CUP.to) || now >= moment(today, CUP.end) + GRACE) return 'CLOSED';
+  if (!b.a || !b.b || b.a.id === b.b.id) return 'KIND';
+  if (!Object.hasOwn(cup.reg, b.a.id) || !Object.hasOwn(cup.reg, b.b.id)) return 'NOT_IN';
+  if (cup.seen.includes(b.room)) return 'SEEN';
+  cup.seen.push(b.room);
+  const key = [b.a.id, b.b.id].sort().join(' ');
+  if ((cup.pairs[key] = (cup.pairs[key] || 0) + 1) > 2) return 'PAIR';          // з тим самим суперником двічі на вечір
+  [b.a, b.b].forEach((p, i) => add(cup.players, p.id, { nick: p.nick }, price(res(b, i)), res(b, i)));
+  return '';
+}
+
 // Бій від сервера гри. Повертає, чому не зараховано, або ''
 function count(s, b, now) {
+  if (b.kind === 'duel') return countDuel(s, b, now);
   const today = kyiv(now).key, k = kind(today);
   if (!k || now < moment(today, OPEN) || now >= moment(today, CLOSE) + GRACE) return 'CLOSED';
   const day = s.days[today] || (s.days[today] = { kind: k, clans: {} });
   if (day.closed) return 'CLOSED';
   if ((day.seen = day.seen || []).includes(b.room)) return 'SEEN';
   day.seen.push(b.room);
-  const res = side => b.winner < 0 ? 0 : b.winner === side ? 1 : -1;
-  const add = (map, id, info, points, r) => {
-    const v = map[id] || (map[id] = { points: 0, wins: 0, battles: 0 });
-    Object.assign(v, info); v.points += points; v.battles++; if (r > 0) v.wins++;
-  };
-  const price = r => r > 0 ? WIN : r === 0 ? DRAW : LOSS;
-  if (k === 'duel') {
-    if (b.kind !== 'duel' || !b.a || !b.b || b.a.id === b.b.id) return 'KIND';
-    day.players = day.players || {}; day.pairs = day.pairs || {};
-    const key = [b.a.id, b.b.id].sort().join(' ');
-    if ((day.pairs[key] = (day.pairs[key] || 0) + 1) > 2) return 'PAIR';          // з тим самим суперником двічі на вечір
-    [b.a, b.b].forEach((p, i) => { add(day.players, p.id, { nick: p.nick, tag: p.tag }, price(res(i)), res(i)); add(s.duels, p.id, { nick: p.nick, tag: p.tag }, price(res(i)), res(i)); });
-    return '';
-  }
   if (b.kind !== 'clan' || !b.a) return 'KIND';
   if (k.startsWith('final')) {
     if (!b.b || b.winner < 0) return 'KIND';
@@ -186,7 +212,7 @@ function count(s, b, now) {
   }
   if (!b.b) {                                             // суперника не знайшлося: бій проти ботів дає мало й не більше п'яти разів
     day.bots = day.bots || {};
-    if (res(0) <= 0 || (day.bots[b.a.id] = (day.bots[b.a.id] || 0) + 1) > BOT_CAP) return 'BOTS';
+    if (res(b, 0) <= 0 || (day.bots[b.a.id] = (day.bots[b.a.id] || 0) + 1) > BOT_CAP) return 'BOTS';
     for (const m of [day.clans, s.clans]) add(m, b.a.id, { tag: b.a.tag, name: b.a.name }, BOT_WIN, 1);
     return '';
   }
@@ -194,19 +220,21 @@ function count(s, b, now) {
   day.pairs = day.pairs || {};
   const key = [b.a.id, b.b.id].sort().join(' ');
   if ((day.pairs[key] = (day.pairs[key] || 0) + 1) > PAIR_CAP) return 'PAIR';
-  [b.a, b.b].forEach((c, i) => { for (const m of [day.clans, s.clans]) add(m, c.id, { tag: c.tag, name: c.name }, price(res(i)), res(i)); });
+  [b.a, b.b].forEach((c, i) => { for (const m of [day.clans, s.clans]) add(m, c.id, { tag: c.tag, name: c.name }, price(res(b, i)), res(b, i)); });
   return '';
 }
 
 // Що видно всім
 function shown(world, s, now) {
-  const today = kyiv(now).key, day = s.days[today], last = Object.keys(s.days).filter(k => s.days[k].closed).sort().pop();
+  const today = kyiv(now).key, day = s.days[today], key = sunday(today), cup = s.cups[key] || { reg: {}, players: {} }, last = Object.keys(s.days).filter(k => s.days[k].closed).sort().pop();
   const row = c => ({ id: c.id, tag: c.tag, name: c.name, nick: c.nick, points: c.points, wins: c.wins, battles: c.battles });
   return {
     now, limit: LIMIT, next: upcoming(now), countries: COUNTRIES.map(c => ({ ...c, ...(world.countries[c.id] || {}) })),
-    season: { id: s.id, n: s.n, country: s.country, first: s.first, last: s.last, champion: s.champion, clans: top(s.clans, 30).map(row), duels: top(s.duels, 30).map(row), bracket: s.bracket },
-    today: day ? { kind: day.kind, closed: !!day.closed, clans: top(day.clans || {}, 20).map(row), players: top(day.players || {}, 20).map(row), winner: day.winner || null } : null,
-    last: last ? { day: last, kind: s.days[last].kind, winner: s.days[last].winner || null, winners: s.days[last].winners || null } : null,
+    season: { id: s.id, n: s.n, country: s.country, first: s.first, last: s.last, champion: s.champion, clans: top(s.clans, 30).map(row), bracket: s.bracket },
+    today: day ? { kind: day.kind, closed: !!day.closed, clans: top(day.clans || {}, 20).map(row), winner: day.winner || null } : null,
+    last: last ? { day: last, kind: s.days[last].kind, winner: s.days[last].winner || null } : null,
+    cup: { day: key, from: moment(key, CUP.from), to: moment(key, CUP.to), end: moment(key, CUP.end), count: cup.count || Object.keys(cup.reg).length,
+      people: Object.values(cup.reg).slice(-40).reverse(), players: top(cup.players, 20).map(row), winners: cup.winners || null, last: world.cup || null },
     log: (world.log || []).slice(0, 12), past: world.past || []
   };
 }
@@ -323,6 +351,20 @@ async function give(uid, to, what, amount, now) {
   }
 }
 
+// ---------- турнір 1×1 ----------
+const standing = (s, uid, now) => {
+  const cup = s.cups[kyiv(now).key];
+  return { joined: !!cup && (Object.hasOwn(cup.reg, uid) || Object.hasOwn(cup.players, uid)), me: cup && cup.players[uid] || null };
+};
+async function cup(uid, join, now) {
+  if (!join) return standing((await update(now)).season, uid, now);
+  const p = await read('players/' + uid);
+  if (!p) return { error: 'BAD' };
+  let why = '';
+  const u = await update(now, s => { why = enter(s, uid, (text(p, 'nickname') || 'Гравець').slice(0, 24), now); return { writes: [] }; });
+  return why ? { error: why } : standing(u.season, uid, now);
+}
+
 // ---------- бій ----------
 async function battle(b, now) {
   const side = async x => {
@@ -374,6 +416,7 @@ module.exports = async (req, res) => {
     }
     const uid = await who(req);
     if (!uid) return res.status(401).json({ error: 'SIGN_IN' });
+    if (b.do === 'cup' || b.do === 'join') return res.status(200).json(await cup(uid, b.do === 'join', now));
     if (b.do === 'vault') return res.status(200).json(await vault(uid, now));
     if (b.do === 'give') return res.status(200).json(await give(uid, b.to, b.what, b.amount, now));
     return res.status(400).json({ error: 'BAD' });
@@ -383,4 +426,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.config = { maxDuration: 30 };
-module.exports.rules = { COUNTRIES, kyiv, moment, season, kind, upcoming, settle, count, freshSeason, shown, nextKey, week };
+module.exports.rules = { COUNTRIES, kyiv, moment, season, kind, upcoming, settle, count, enter, freshSeason, shown, nextKey, week };

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1626">
 <title>Глобальна мапа кланів: Tanks Battles 3D</title>
-<meta name="description" content="Клани Tanks Battles 3D борються за країни. Сезон, власники, таблиця очок, турнір 1 × 1 і сітка плейоф.">
+<meta name="description" content="Клани Tanks Battles 3D борються за країни. Сезон, власники, таблиця очок і сітка плейоф.">
 <link rel="canonical" href="https://www.tanksbattles3d.win/front.html">
 <meta property="og:title" content="Глобальна мапа кланів: Tanks Battles 3D">
 <meta property="og:description" content="Хто володіє країною сьогодні, хто веде в сезоні й коли наступні бої.">
@@ -48,12 +48,11 @@ main{padding-bottom:90px}
 <div id="all" hidden>
   <div class="field"><div class="sea" id="sea"></div><div class="about" id="about"></div></div>
   <div class="cols"><section><h2 data-uk="Таблиця сезону" data-en="Season table">Таблиця сезону</h2><ol class="list" id="clans"></ol></section>
-  <section><h2 data-uk="Дуелі 1 × 1" data-en="Duels 1 × 1">Дуелі 1 × 1</h2><ol class="list" id="duels"></ol></section>
-  <section style="grid-column:1/-1"><h2 data-uk="Плейоф сезону" data-en="Season playoffs">Плейоф сезону</h2><div class="tree" id="tree"></div></section>
-  <section style="grid-column:1/-1"><h2 data-uk="Останні зміни на мапі" data-en="Latest changes">Останні зміни на мапі</h2><ul class="list" id="log"></ul></section></div>
+  <section><h2 data-uk="Останні зміни на мапі" data-en="Latest changes">Останні зміни на мапі</h2><ul class="list" id="log"></ul></section>
+  <section style="grid-column:1/-1"><h2 data-uk="Плейоф сезону" data-en="Season playoffs">Плейоф сезону</h2><div class="tree" id="tree"></div></section></div>
   <div class="rules"><h2 data-uk="Як це працює" data-en="How it works">Як це працює</h2>
   <p data-uk="Сезон триває два місяці й проходить в одній країні. У понеділок, середу та п'ятницю з 19:00 до 21:00 за Києвом клани виходять 5 на 5. Перемога дає 3 очки, нічия й поразка 1. Хто набрав найбільше, володіє країною до наступного ігрового дня, а дохід щодоби йде в казну клану." data-en="A season lasts two months and is fought over one country. On Monday, Wednesday and Friday from 19:00 to 21:00 Kyiv time clans fight 5 v 5. A win gives 3 points, a draw or a loss 1. The top clan owns the country until the next game day and its daily income goes to the clan vault."></p>
-  <p data-uk="У неділю в той самий час турнір 1 на 1: обом дають однаковий танк. В останні три дні сезону вісім найкращих кланів грають на виліт, і переможець забирає країну з постійним доходом." data-en="On Sunday at the same time there is a 1 v 1 tournament with identical tanks. In the last three days of the season the eight best clans play elimination, and the winner keeps the country and its income."></p></div>
+  <p data-uk="В останні три дні сезону вісім найкращих кланів грають на виліт, і переможець забирає країну з постійним доходом." data-en="In the last three days of the season the eight best clans play elimination, and the winner keeps the country and its income."></p></div>
 </div>
 </main>
 <script>
@@ -61,7 +60,7 @@ main{padding-bottom:90px}
   const $ = id => document.getElementById(id), en = () => tbLang() === 'en', T = (u, e) => en() ? e : u;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const GOODS = { coins: ['кредитів', 'credits'], gold: ['золота', 'gold'], metal: ['металу', 'metal'], oil: ['нафти', 'oil'] };
-  const KIND = { clan: ['Битви кланів 5 × 5', 'Clan battles 5 × 5'], duel: ['Турнір 1 × 1', '1 × 1 tournament'], final0: ['Чвертьфінали', 'Quarter-finals'], final1: ['Півфінали', 'Semi-finals'], final2: ['Фінал сезону', 'Season final'] };
+  const KIND = { clan: ['Битви кланів 5 × 5', 'Clan battles 5 × 5'], final0: ['Чвертьфінали', 'Quarter-finals'], final1: ['Півфінали', 'Semi-finals'], final2: ['Фінал сезону', 'Season final'] };
   const num = n => Number(n || 0).toLocaleString('uk-UA'), day = k => k ? `${k.slice(6)}.${k.slice(4, 6)}` : '';
   const name = c => en() ? c.en : c.uk, clan = c => `[${esc(c.tag)}] ${esc(c.name)}`;
   const tint = id => { let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return `hsl(${h % 360} 42% 36%)`; };
@@ -86,7 +85,6 @@ main{padding-bottom:90px}
   }
   function rest() {
     $('clans').innerHTML = rows(S.season.clans.slice(0, 12), clan) || none('Очок ще ніхто не набрав', 'No points yet');
-    $('duels').innerHTML = rows(S.season.duels.slice(0, 12), p => esc(p.nick)) || none('Дуелей ще не було', 'No duels yet');
     const br = S.season.bracket, head = [['Чвертьфінали', 'Quarter-finals'], ['Півфінали', 'Semi-finals'], ['Фінал', 'Final']];
     const line = (p, k) => { const c = p && p[k]; return `<p class="${c && p.winner && p.winner.id === c.id ? 'won' : ''}"><span>${c ? clan(c) : p ? T('без суперника', 'bye') : ''}</span><span>${c ? p['w' + k] : ''}</span></p>`; };
     $('tree').innerHTML = head.map((h, r) => `<div><h3>${T(...h)}</h3><div class="run">${Array.from({ length: 4 >> r }, (_, i) => { const p = br && br[r] && br[r][i]; return `<div class="pair">${line(p, 'a')}${line(p, 'b')}</div>`; }).join('')}</div></div>`).join('');
