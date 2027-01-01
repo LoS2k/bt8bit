@@ -44,7 +44,7 @@
     end.className = 'end';
     const list = a => `<ul>${a.map(([h, uk, en]) => `<li><a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t(uk, en)}</a></li>`).join('')}</ul>`;
     end.innerHTML = `<div><div class="brand">Tanks Battles 3D</div><p>${t('Танкові бої для Android. Гру робить незалежний розробник в Україні.', 'Tank battles for Android, made by an independent developer in Ukraine.')}</p></div>
-      <div><h2>${t('Гра', 'Game')}</h2>${list([['index.html#download', 'Завантажити', 'Download'], ['tanks.html', 'Усі танки', 'All tanks'], ['index.html#modes', 'Режими', 'Modes'], ['index.html#rating', 'Рейтинг', 'Leaderboard']])}</div>
+      <div><h2>${t('Гра', 'Game')}</h2>${list([['index.html#download', 'Стан розробки', 'Development status'], ['tanks.html', 'Усі танки', 'All tanks'], ['index.html#modes', 'Режими', 'Modes'], ['index.html#rating', 'Рейтинг', 'Leaderboard']])}</div>
       <div><h2>${t('Спільнота', 'Community')}</h2>${list([['https://t.me/tanks_battles_3d', 'Telegram', 'Telegram'], ['https://discord.gg/Rezw5FSMUC', 'Discord', 'Discord'], ['https://www.youtube.com/@Los_2k', 'YouTube', 'YouTube'], ['forum.html', 'Форум', 'Forum']])}</div>
       <div><h2>${t('Допомога', 'Help')}</h2>${list([['support.html', 'Написати в підтримку', 'Contact support'], ['mailto:tanksbattles3d@gmail.com', 'Пошта', 'Email'], ['delete-account.html', 'Видалення акаунта', 'Delete account'], ['terms.html', 'Угода користувача', 'Terms of use'], ['privacy.html', 'Приватність', 'Privacy']])}</div>
       <p class="last">© ${new Date().getFullYear()} Tanks Battles 3D</p>`;
