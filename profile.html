@@ -877,7 +877,6 @@
         <div class="side-nav-item" data-tab="referral" onclick="showTab('referral')"><span class="side-nav-icon">🎁</span> <span data-t="nav.referral">Реферали</span></div>
         <div class="side-nav-item" data-tab="streamer" onclick="showTab('streamer')"><span class="side-nav-icon">🎥</span> <span data-t="nav.streamer">Партнер</span></div>
         <div class="side-nav-item" data-tab="forum" onclick="window.location.href='forum.html'"><span class="side-nav-icon">💬</span> <span>Форум</span></div>
-        <div class="side-nav-item" data-tab="shop" onclick="showTab('shop')"><span class="side-nav-icon">💰</span> <span data-t="nav.shop">Поповнити</span></div>
       </div>
 
       <div class="resources-card">
@@ -1294,20 +1293,6 @@
         </div>
       </div>
 
-      <!-- SHOP -->
-      <div id="tab-shop" class="content-panel" style="display:none">
-        <div class="panel-title">Поповнити нафту</div>
-        <div class="shop-grid">
-          <div class="shop-item" onclick="openPayment(100,29)"><div class="shop-icon">🛢️</div><div class="shop-amount">100</div><div class="shop-label">нафти</div><div class="shop-price">29 грн</div></div>
-          <div class="shop-item" onclick="openPayment(500,99)"><div class="shop-icon">🛢️</div><div class="shop-amount">500</div><div class="shop-label">нафти</div><div class="shop-price">99 грн</div></div>
-          <div class="shop-item featured" onclick="openPayment(1200,199)"><div class="shop-badge">★ Найпопулярніше</div><div class="shop-icon">🛢️</div><div class="shop-amount">1200</div><div class="shop-label">нафти</div><div class="shop-price">199 грн</div></div>
-          <div class="shop-item" onclick="openPayment(2500,349)"><div class="shop-icon">🛢️</div><div class="shop-amount">2500</div><div class="shop-label">нафти</div><div class="shop-price">349 грн</div></div>
-          <div class="shop-item" onclick="openPayment(5000,599)"><div class="shop-icon">🛢️</div><div class="shop-amount">5000</div><div class="shop-label">нафти</div><div class="shop-price">599 грн</div></div>
-          <div class="shop-item" onclick="openPayment(12000,999)"><div class="shop-badge">💎 Максимальне</div><div class="shop-icon">🛢️</div><div class="shop-amount">12000</div><div class="shop-label">нафти</div><div class="shop-price">999 грн</div></div>
-        </div>
-        <div style="margin-top:16px;color:var(--dim);font-size:12px;line-height:1.7">Оплата через WayForPay. Нафта зараховується автоматично протягом хвилини після оплати.</div>
-      </div>
-
     </div>
   </div>
 </div>
@@ -1360,7 +1345,7 @@ function translateFirebaseError(code) {
   return map[code] || '❌ Помилка: ' + (code || 'невідома');
 }
 
-const TABS=['stats','cosmetics','inventory','legend','promo','search','compare','clan','warzone','referral','streamer','shop'];
+const TABS=['stats','cosmetics','inventory','legend','promo','search','compare','clan','warzone','referral','streamer'];
 function showTab(name){
   TABS.forEach(t=>{ document.getElementById('tab-'+t).style.display=t===name?'block':'none'; });
   document.querySelectorAll('.side-nav-item[data-tab]').forEach(el=>{
@@ -1605,21 +1590,6 @@ window.buildSeasonRecord=function(best){
 };
 
 let _currentUser=null;
-async function openPayment(oil,price){
-  const _currentUser=window._currentUser;
-  if(!_currentUser){showToast('Спочатку увійди!','error');return;}
-  showToast('Готуємо платіж...');
-  try{
-    const createPayment=window._httpsCallable(window._fbFunctions,'createPayment');
-    const result=await createPayment({price});
-    const fields=result.data;
-    const form=document.createElement('form');
-    form.method='POST';form.action='https://secure.wayforpay.com/pay';form.target='_blank';
-    Object.entries(fields).forEach(([k,v])=>{if(k==='gold')return;const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i);});
-    document.body.appendChild(form);form.submit();document.body.removeChild(form);
-  }catch(e){showToast('Помилка: '+e.message,'error');}
-}
-
 buildCalendar([]);
 buildLegend(0);
 buildRatingGraph([]);

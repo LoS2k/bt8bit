@@ -263,24 +263,6 @@ const auth    = getAuth(app);
 const db      = getFirestore(app);
 const storage = getStorage(app);
 
-// ── НАЛАШТУВАННЯ TELEGRAM ─────────────────────────────────────
-// Токен зберігається в Firebase config/telegram — не в коді!
-let TG_TOKEN   = null;
-let TG_CHAT_ID = null;
-
-async function loadTelegramConfig() {
-  try {
-    const { getDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
-    const snap = await getDoc(doc(db, 'config', 'telegram'));
-    if (snap.exists()) {
-      TG_TOKEN   = snap.data().token   || null;
-      TG_CHAT_ID = snap.data().chat_id || null;
-    }
-  } catch(e) { console.warn('TG config load error:', e); }
-}
-// Завантажуємо при старті
-loadTelegramConfig();
-
 const TYPE_LABELS = {
   bug:'🐛 Баг/Помилка', report:'🚨 Скарга на гравця',
   idea:'💡 Пропозиція', payment:'💳 Проблема з платежем',
@@ -364,6 +346,7 @@ window.submitTicket = async function() {
   const priority = document.getElementById('ticket-priority').value;
   const reportedNick = document.getElementById('reported-nick').value.trim();
 
+  if (!currentUser) { showToast('Увійди в акаунт, щоб надіслати заявку', 'error'); setTimeout(() => window.location.href = 'profile.html', 1500); return; }
   if (!nick)    { showToast('Вкажи свій нікнейм', 'error'); return; }
   if (!subject) { showToast('Вкажи тему заявки', 'error'); return; }
   if (!desc)    { showToast('Опиши проблему', 'error'); return; }
@@ -403,10 +386,10 @@ window.submitTicket = async function() {
       createdAt: now,
     };
 
-    await addDoc(collection(db, 'support_tickets'), ticketData);
+    const saved = await addDoc(collection(db, 'support_tickets'), ticketData);
 
     // Надсилаємо в Telegram
-    await sendToTelegram(ticketData);
+    await notifyTeam(saved.id);
 
     // Показуємо успіх
     document.getElementById('form-card').style.display = 'none';
@@ -451,53 +434,17 @@ function uploadScreenshot(file) {
 }
 
 // ── TELEGRAM ──────────────────────────────────────────────────
-async function sendToTelegram(ticket) {
-  if (!TG_TOKEN || TG_TOKEN === 'ВАШ_BOT_TOKEN') return;
-
-  const priorityEmoji = { low:'🟢', medium:'🟡', high:'🔴' };
-  const text = `
-🎫 <b>Нова заявка ${ticket.ticketId}</b>
-
-${TYPE_LABELS[ticket.type] || ticket.typeLabel}
-${priorityEmoji[ticket.priority]} Пріоритет: <b>${PRIORITY_LABELS[ticket.priority]}</b>
-
-👤 Гравець: <b>${ticket.reporterNick}</b>
-${ticket.reporterEmail ? `📧 Email: <b>${ticket.reporterEmail}</b>\n` : ''}
-${ticket.reportedNick ? `🚨 На кого: <b>${ticket.reportedNick}</b>\n` : ''}
-📌 Тема: <b>${ticket.subject}</b>
-
-📝 Опис:
-<i>${ticket.description.slice(0, 500)}${ticket.description.length > 500 ? '...' : ''}</i>
-
-${ticket.screenshotUrl ? '🖼️ Скріншот додано' : ''}
-🕒 ${new Date().toLocaleString('uk-UA')}
-  `.trim();
-
+// Токен бота знає лише сервер (api/support-notify.js). Звідси йде тільки номер заявки.
+async function notifyTeam(id) {
   try {
-    // Якщо є скріншот — відправляємо фото з підписом
-    if (ticket.screenshotUrl) {
-      await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: TG_CHAT_ID,
-          photo: ticket.screenshotUrl,
-          caption: text.slice(0, 1024),
-          parse_mode: 'HTML'
-        })
-      });
-    } else {
-      await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: TG_CHAT_ID,
-          text,
-          parse_mode: 'HTML'
-        })
-      });
-    }
-  } catch(e) { console.warn('Telegram error:', e); }
+    const token = await currentUser.getIdToken();
+    const r = await fetch('/api/support-notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ id })
+    });
+    if (!r.ok) console.warn('Сповіщення не надіслано:', r.status);
+  } catch(e) { console.warn('Сповіщення не надіслано'); }
 }
 
 // ── МОЇ ЗАЯВКИ ────────────────────────────────────────────────
@@ -528,7 +475,7 @@ async function loadMyTickets(uid) {
       return `<div class="ticket-row">
         <div class="ticket-type-badge" style="color:${color};border-color:${color}44">${TYPE_LABELS[t.type]||t.type}</div>
         <div class="ticket-info">
-          <div class="ticket-desc">${t.subject}</div>
+          <div class="ticket-desc">${String(t.subject||'').replace(/[&<>"]/g, c => '&#'+c.charCodeAt(0)+';')}</div>
           <div class="ticket-meta">${t.ticketId} · ${date}</div>
         </div>
         <div class="ticket-status" style="color:${statusColor};border:1px solid ${statusColor}44;background:${statusColor}11;padding:4px 8px">
