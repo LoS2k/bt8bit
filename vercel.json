@@ -1,5 +1,8 @@
 {
   "rewrites": [
     { "source": "/assets/:path*", "destination": "/:path*" }
+  ],
+  "crons": [
+    { "path": "/api/erase-accounts", "schedule": "20 2 * * *" }
   ]
 }

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Видалення акаунта · Delete account — Tanks Battles 3D</title>
+<meta name="description" content="Як видалити акаунт Tanks Battles 3D і всі дані. How to delete your Tanks Battles 3D account and data.">
+<link rel="stylesheet" href="assets/tb3d.css">
+<style>
+  main{max-width:860px;margin:0 auto;padding:calc(var(--head) + 44px) 20px 72px}
+  h1{font:800 clamp(36px,6vw,54px)/1.05 var(--cond);color:var(--snow);margin:0 0 14px}
+  h2{font:800 30px/1.15 var(--cond);color:var(--snow);margin:44px 0 12px}
+  .lead{font-size:19px;max-width:62ch;margin:0 0 28px}
+  .act{background:var(--deck);border-left:5px solid var(--hot);padding:26px 28px}
+  .act.leaving{border-left-color:var(--gold)}
+  .act h2{margin:0 0 8px}
+  .act p{margin:0 0 18px;max-width:60ch}
+  .act button,.act .go{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:700;font-size:17px;padding:14px 24px;background:#b23a2e;color:#fff}
+  .act button:hover{background:#c94637}
+  .act .go,.act button.keep{background:var(--go)}
+  .act button:disabled{opacity:.55;cursor:default}
+  .sure{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;cursor:pointer;max-width:60ch}
+  .sure input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--gold)}
+  #say{margin:16px 0 0;font-weight:600;color:var(--gold)}
+  #say:empty{display:none}
+  ul,ol{margin:0;padding-left:24px;max-width:66ch}
+  li{margin:0 0 8px}
+  a{color:var(--gold)}
+  [lang=en]{border-top:1px solid var(--line);margin-top:56px;padding-top:8px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script src="assets/tb3d.js"></script>
+<main>
+  <h1>Видалення акаунта</h1>
+  <p class="lead">Тут можна видалити акаунт гри Tanks Battles 3D разом із даними. Гру для цього встановлювати не потрібно. <a href="#en">English version below</a></p>
+
+  <section class="act" id="act" aria-live="polite">
+    <div id="wait"><p style="margin:0">Перевіряємо, чи ти увійшов в акаунт…<br>Checking whether you are signed in…</p></div>
+    <div id="out" hidden>
+      <h2>Спершу увійди</h2>
+      <p>Щоб ніхто інший не видалив твій акаунт, увійди на сайті й повернись на цю сторінку.<br>Sign in on the site first, then come back to this page.</p>
+      <a class="go" href="profile.html">Увійти · Sign in</a>
+    </div>
+    <div id="in" hidden>
+      <h2>Акаунт <span class="nick"></span></h2>
+      <p>Через 30 днів акаунт і дані зникнуть назавжди. До того часу ти можеш передумати тут або в грі.<br>The account and data will be erased in 30 days. You can change your mind until then.</p>
+      <label class="sure"><input type="checkbox" id="sure"><span>Я розумію, що танки, золото й статистику повернути не можна · I understand this cannot be undone after 30 days</span></label>
+      <button id="ask" disabled>Видалити акаунт · Delete account</button>
+    </div>
+    <div id="left" hidden>
+      <h2>Акаунт буде видалено <span class="date"></span></h2>
+      <p>Поки цей день не настав, видалення можна скасувати.<br>You can still cancel the deletion before this date.</p>
+      <button class="keep" id="keep">Залишити акаунт · Keep my account</button>
+    </div>
+    <p id="say"></p>
+  </section>
+
+  <h2>Як видалити акаунт у грі</h2>
+  <ol>
+    <li>Відкрий гру й натисни на свій аватар в ангарі.</li>
+    <li>Перейди на вкладку «Приватність і акаунт».</li>
+    <li>Натисни «Видалити акаунт» і підтверди.</li>
+  </ol>
+
+  <h2>Що зникне через 30 днів</h2>
+  <ul>
+    <li>вхід в акаунт: email і пароль;</li>
+    <li>профіль, нікнейм, статистика, історія боїв і місця в рейтингах;</li>
+    <li>танки, золото, кредити, предмети й преміум;</li>
+    <li>друзі, пошта, заявки та місце в клані. Клан переходить наступному за званням;</li>
+    <li>повідомлення в чатах, коментарі, фото в галереї, камуфляжі та звернення в підтримку.</li>
+  </ul>
+
+  <h2>Що лишається</h2>
+  <ul>
+    <li>відомості про платежі: стільки, скільки вимагає закон про бухгалтерський облік;</li>
+    <li>скарги та журнал модерації: щоб розбирати порушення й захищати інших гравців;</li>
+    <li>теми на форумі, де відповіли інші люди: без твого тексту й нікнейма.</li>
+  </ul>
+
+  <h2>Не можеш увійти?</h2>
+  <p>Напиши на <a href="mailto:tanksbattles3d@gmail.com?subject=%D0%92%D0%B8%D0%B4%D0%B0%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%20%D0%B0%D0%BA%D0%B0%D1%83%D0%BD%D1%82%D0%B0%20%2F%20Delete%20account">tanksbattles3d@gmail.com</a> з пошти, на яку зареєстровано акаунт, і вкажи свій ID з гри.</p>
+
+  <div lang="en" id="en">
+    <h1 style="margin-top:36px">Delete your account</h1>
+    <p class="lead">You can delete your Tanks Battles 3D account and its data with the form at the top of this page, without installing the game.</p>
+    <h2>In the game</h2>
+    <ol>
+      <li>Open the game and tap your avatar in the hangar.</li>
+      <li>Open the “Privacy and account” tab.</li>
+      <li>Tap “Delete account” and confirm.</li>
+    </ol>
+    <h2>Erased after 30 days</h2>
+    <ul>
+      <li>sign-in details: email and password;</li>
+      <li>profile, nickname, statistics, battle history and leaderboard places;</li>
+      <li>tanks, gold, credits, items and premium;</li>
+      <li>friends, mail, requests and clan membership;</li>
+      <li>chat messages, comments, gallery photos, camouflages and support requests.</li>
+    </ul>
+    <h2>Kept</h2>
+    <ul>
+      <li>payment records, for as long as accounting law requires;</li>
+      <li>reports and the moderation log, to handle violations and protect other players;</li>
+      <li>forum topics other people replied to, without your text or nickname.</li>
+    </ul>
+    <h2>Cannot sign in?</h2>
+    <p>Email <a href="mailto:tanksbattles3d@gmail.com?subject=Delete%20account">tanksbattles3d@gmail.com</a> from the address your account uses and include your in-game ID.</p>
+  </div>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const show = name => { for (const x of ['wait', 'out', 'in', 'left']) $(x).hidden = x !== name; $('act').classList.toggle('leaving', name === 'left'); };
+const say = text => { $('say').textContent = text; };
+const FAIL = 'Не вдалося. Перевір інтернет і спробуй ще раз · Something went wrong, please try again';
+try {
+  const base = 'https://www.gstatic.com/firebasejs/10.7.1/firebase-';
+  const [{ initializeApp }, { getAuth, onAuthStateChanged }, { getFirestore, doc, getDoc, updateDoc }] =
+    await Promise.all(['app', 'auth', 'firestore'].map(x => import(base + x + '.js')));
+  const app = initializeApp({
+    apiKey: 'AIzaSyC3VbYFS0AfyY9TquptvezYu66w-djUkiw', authDomain: 'tanksbattles3d.firebaseapp.com', projectId: 'tanksbattles3d',
+    storageBucket: 'tanksbattles3d.firebasestorage.app', messagingSenderId: '626439210789', appId: '1:626439210789:web:3445ea49a9196e08e27ccc'
+  });
+  const db = getFirestore(app);
+  let me = null;
+
+  const load = async () => {
+    const d = (await getDoc(me)).data() || {};
+    for (const n of document.querySelectorAll('.nick')) n.textContent = d.nickname || '';
+    if (!d.pendingDelete) { $('sure').checked = false; $('ask').disabled = true; show('in'); return; }
+    const at = d.deleteScheduledAt?.toDate?.();
+    document.querySelector('.date').textContent = at ? at.toLocaleDateString('uk-UA') : '';
+    show('left');
+  };
+  const act = async (button, fields, done) => {
+    button.disabled = true; say('');
+    try { await updateDoc(me, fields); await load(); say(done); }
+    catch (e) { console.error(e); say(FAIL); }
+    button.disabled = false;
+  };
+
+  $('sure').onchange = () => { $('ask').disabled = !$('sure').checked; };
+  $('ask').onclick = () => act($('ask'), { pendingDelete: true, deleteRequestedAt: new Date(), deleteScheduledAt: new Date(Date.now() + 30 * 864e5) }, 'Запит прийнято · Request received');
+  $('keep').onclick = () => act($('keep'), { pendingDelete: false }, 'Видалення скасовано, акаунт лишається · Deletion cancelled');
+
+  onAuthStateChanged(getAuth(app), async user => {
+    say('');
+    if (!user) { me = null; show('out'); return; }
+    me = doc(db, 'players', user.uid);
+    try { await load(); } catch (e) { console.error(e); show('out'); say(FAIL); }
+  });
+} catch (e) { console.error(e); show('out'); }
+</script>
+</body>
+</html>
