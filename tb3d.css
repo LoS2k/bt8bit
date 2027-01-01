@@ -1,0 +1,74 @@
+/* Спільний вигляд сайту Tanks Battles 3D: кольори з гри, шрифти, шапка, підвал.
+   Старі сторінки беруть звідси кольори через змінні --bg, --card, --gold і подібні. */
+@font-face{font-family:'Sofia Sans';src:url(fonts/sans-cyrillic.woff2) format('woff2');font-weight:100 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:'Sofia Sans';src:url(fonts/sans-latin.woff2) format('woff2');font-weight:100 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20B4,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:'Sofia Cond';src:url(fonts/cond-cyrillic.woff2) format('woff2');font-weight:100 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:'Sofia Cond';src:url(fonts/cond-latin.woff2) format('woff2');font-weight:100 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BC,U+2000-206F,U+20AC,U+2122,U+2212}
+
+:root{
+  --navy:#0b1626; --deck:#12233a; --plate:#1b3455; --line:#2a4a73; --steel:#9dbbd6; --snow:#eef3f8;
+  --gold:#e8bc38; --go:#2f8a4a; --hot:#e0523c;
+  --cond:'Sofia Cond','Arial Narrow',Impact,sans-serif; --sans:'Sofia Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --head:64px;
+}
+/* імена, якими користуються старі сторінки */
+html:root{--bg:#0b1626;--surf:#0f1e32;--surface:#0f1e32;--card:#12233a;--border:#2a4a73;--gold2:#f3cf5c;--text:#dbe6f0;--dim:#9db2c6;--green:#4fb56c;--red:#b23a2e;
+  --px:var(--cond);--rb:var(--sans);--font-d:var(--cond);--font-b:var(--sans)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:17px;line-height:1.55;background:var(--navy);color:#dbe6f0;margin:0}
+body.pad{padding-top:var(--head)}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+::selection{background:var(--gold);color:var(--navy)}
+body>nav:not(.keep){display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---------- шапка ---------- */
+.top{position:fixed;inset:0 0 auto;height:var(--head);z-index:400;display:flex;align-items:center;gap:28px;padding:0 max(20px,calc((100vw - 1240px)/2));background:#0b1626f2;border-bottom:1px solid var(--line);box-sizing:border-box}
+.top a{color:#dbe6f0;text-decoration:none}
+.top .brand{font:800 27px/1 var(--cond);color:var(--gold);white-space:nowrap;letter-spacing:.2px}
+.top .links{display:flex;gap:4px;margin-right:auto;height:100%}
+.top .links a{display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:16px;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.top .links a:hover{color:var(--gold)}
+.top .links a[aria-current]{border-bottom-color:var(--gold);color:var(--gold)}
+.top .lang{display:flex;gap:2px}
+.top .lang button{background:none;border:0;color:var(--steel);font-weight:700;font-size:15px;padding:10px 8px;cursor:pointer}
+.top .lang button[aria-pressed=true]{color:var(--gold)}
+.top .me{padding:9px 18px;background:var(--plate);font-weight:700}
+.top .me:hover{background:var(--line)}
+.top .open{display:none;background:none;border:0;padding:12px;margin:0 -12px 0 0;cursor:pointer}
+.top .open i{display:block;width:26px;height:3px;background:var(--snow);margin:5px 0;transition:transform .2s,opacity .2s}
+.top.on .open i:nth-child(1){transform:translateY(8px) rotate(45deg)}.top.on .open i:nth-child(2){opacity:0}.top.on .open i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media(max-width:1020px){
+  .top{gap:12px}.top .open{display:block}.top .lang{margin-left:auto}
+  .top .links{display:none;position:fixed;inset:var(--head) 0 0;height:auto;flex-direction:column;background:var(--navy);padding:12px 20px 32px;gap:0;overflow:auto}
+  .top.on .links{display:flex}
+  .top .links a{padding:15px 4px;font:700 26px/1.2 var(--cond);border:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:430px){.top{padding:0 16px}.top .brand{font-size:23px}.top .me{padding:8px 13px;font-size:15px}.top .lang button{padding:10px 5px}}
+
+/* ---------- підвал ---------- */
+.end{background:#081120;border-top:1px solid var(--line);padding:56px max(20px,calc((100vw - 1240px)/2)) 36px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;font-size:16px;position:relative;z-index:1}
+.end .brand{font:800 34px/1 var(--cond);color:var(--gold);margin:0 0 12px}
+.end p{margin:0;color:var(--steel);max-width:34ch}
+.end h2{font:800 22px/1.1 var(--cond);color:var(--snow);margin:0 0 12px}
+.end ul{list-style:none;margin:0;padding:0}
+.end li a{display:inline-block;padding:5px 0;color:var(--steel);text-decoration:none}
+.end li a:hover{color:var(--gold)}
+.end .last{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;max-width:none;font-size:15px}
+@media(max-width:760px){.end{grid-template-columns:1fr 1fr;gap:30px 20px}.end>div:first-child{grid-column:1/-1}}
+
+/* ---------- спільні деталі ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 30px;font:800 25px/1 var(--cond);text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn.gold{background:var(--gold);color:#101a28}.btn.gold:hover{background:#f6d468}
+.btn.blue{background:var(--plate);color:var(--snow)}.btn.blue:hover{background:var(--line)}
+
+/* ---------- виправлення старих сторінок під новий шрифт ---------- */
+body .s-eye,body .hero-eyebrow,body .page-eye,body .section-num{letter-spacing:.2px!important}
+body h1,body h2,body h3{font-weight:800}
+body .page-title,body .hero-title,body .gallery-title{font-size:clamp(42px,6vw,80px)!important;line-height:1;text-transform:none}
+body .page-title+*,body .hero-title+*{font-size:18px}
+.forum-wrap{box-sizing:border-box}.forum-wrap>*{min-width:0;max-width:100%;box-sizing:border-box}
+.forum-tabs{overflow-x:auto;max-width:100%}
+table.data-table th,table.data-table td{min-width:120px}
+#toast{max-width:calc(100vw - 40px);box-sizing:border-box;z-index:900!important}
