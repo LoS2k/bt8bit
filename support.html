@@ -2,28 +2,27 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#060a10">
+<meta name="theme-color" content="#0b1626">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BT 8BIT — Підтримка</title>
+<title>Tanks Battles 3D — Підтримка</title>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060a10;--surf:#0d1520;--card:#111e2e;--border:#1a3050;--gold:#e8bc38;--steel:#8eb0cc;--text:#d4cdb8;--dim:#6a7a8a;--green:#4aaa5a;--red:#aa2020;--px:'Press Start 2P',monospace;--rb:system-ui,sans-serif;}
+
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--text);font-family:var(--rb);min-height:100vh;}
 
 nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(6,10,16,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
-.nav-logo-text{font-family:var(--px);font-size:13px;color:var(--gold);letter-spacing:2px;}
-.btn-nav{padding:8px 18px;border:1px solid var(--border);background:transparent;color:var(--dim);font-family:var(--px);font-size:10px;text-decoration:none;transition:all .2s;}
+.nav-logo-text{font-family:var(--px);font-size:25px;font-weight:700;color:var(--gold);letter-spacing:0;}
+.btn-nav{padding:8px 18px;border:1px solid var(--border);background:transparent;color:var(--dim);font-family:var(--px);font-size:20px;font-weight:700;text-decoration:none;transition:all .2s;}
 .btn-nav:hover{border-color:var(--gold);color:var(--gold);}
 
 .hero{padding:120px 40px 48px;text-align:center;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(30,60,100,.3) 0%,transparent 70%);border-bottom:1px solid var(--border);}
-.hero-eye{font-family:var(--px);font-size:8px;color:var(--gold);letter-spacing:3px;display:block;margin-bottom:16px;}
-.hero-title{font-family:var(--px);font-size:clamp(14px,3vw,22px);color:#fff;margin-bottom:12px;}
-.hero-desc{font-size:14px;color:var(--dim);max-width:500px;margin:0 auto;}
+.hero-eye{font-family:var(--px);font-size:17px;font-weight:700;color:var(--gold);letter-spacing:0;display:block;margin-bottom:16px;}
+.hero-title{font-family:var(--px);font-size:clamp(21px,3vw,33px);font-weight:700;color:#fff;margin-bottom:12px;}
+.hero-desc{font-size:16px;color:var(--dim);max-width:500px;margin:0 auto;}
 
 .page{max-width:860px;margin:0 auto;padding:48px 40px;}
 
@@ -32,17 +31,17 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .type-card{padding:16px;background:var(--card);border:2px solid var(--border);cursor:pointer;transition:all .15s;text-align:center;position:relative;}
 .type-card:hover{border-color:var(--steel);}
 .type-card.active{border-color:var(--gold);background:rgba(232,188,56,0.06);}
-.type-card.active::after{content:'✓';position:absolute;top:8px;right:8px;font-size:12px;color:var(--gold);}
+.type-card.active::after{content:'✓';position:absolute;top:8px;right:8px;font-size:15px;color:var(--gold);}
 .type-icon{font-size:28px;display:block;margin-bottom:8px;}
-.type-label{font-family:var(--px);font-size:8px;color:var(--text);letter-spacing:1px;line-height:1.6;}
+.type-label{font-family:var(--px);font-size:17px;font-weight:700;color:var(--text);letter-spacing:0;line-height:1.6;}
 
 /* ФОРМА */
 .form-card{background:var(--card);border:1px solid var(--border);padding:32px;}
-.form-title{font-family:var(--px);font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:24px;}
+.form-title{font-family:var(--px);font-size:20px;font-weight:700;color:var(--gold);letter-spacing:0;margin-bottom:24px;}
 .field{margin-bottom:20px;}
-.field-label{font-size:12px;color:var(--dim);display:block;margin-bottom:8px;letter-spacing:.5px;}
+.field-label{font-size:15px;color:var(--dim);display:block;margin-bottom:8px;letter-spacing:0;}
 .field-label span{color:var(--gold);}
-.field input,.field textarea,.field select{width:100%;padding:12px 14px;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:14px;font-family:var(--rb);outline:none;transition:border-color .2s;resize:vertical;}
+.field input,.field textarea,.field select{width:100%;padding:12px 14px;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:16px;font-family:var(--rb);outline:none;transition:border-color .2s;resize:vertical;}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);}
 .field input::placeholder,.field textarea::placeholder{color:var(--dim);}
 .field select option{background:var(--card);}
@@ -53,46 +52,46 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .screenshot-drop:hover,.screenshot-drop.drag{border-color:var(--gold);background:rgba(232,188,56,0.04);}
 .screenshot-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
 .screenshot-icon{font-size:32px;display:block;margin-bottom:10px;}
-.screenshot-hint{font-size:12px;color:var(--dim);line-height:1.7;}
+.screenshot-hint{font-size:15px;color:var(--dim);line-height:1.7;}
 .screenshot-preview{display:none;position:relative;}
 .screenshot-preview img{width:100%;max-height:300px;object-fit:contain;border:1px solid var(--border);}
-.screenshot-remove{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);border:1px solid var(--border);color:var(--dim);width:28px;height:28px;font-size:14px;cursor:pointer;transition:all .2s;}
+.screenshot-remove{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);border:1px solid var(--border);color:var(--dim);width:28px;height:28px;font-size:16px;cursor:pointer;transition:all .2s;}
 .screenshot-remove:hover{border-color:var(--red);color:#c07070;}
 
 /* ПРОГРЕС */
 .progress-wrap{display:none;margin-bottom:20px;}
 .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
 .progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s;width:0%;}
-.progress-text{font-size:11px;color:var(--dim);margin-top:6px;}
+.progress-text{font-size:15px;color:var(--dim);margin-top:6px;}
 
 /* SUBMIT */
-.submit-btn{width:100%;padding:16px;background:var(--gold);color:var(--bg);border:none;cursor:pointer;font-family:var(--px);font-size:11px;letter-spacing:2px;transition:all .2s;margin-top:8px;}
+.submit-btn{width:100%;padding:16px;background:var(--gold);color:var(--bg);border:none;cursor:pointer;font-family:var(--px);font-size:21px;font-weight:700;letter-spacing:0;transition:all .2s;margin-top:8px;}
 .submit-btn:hover:not(:disabled){background:#c49a20;}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed;}
 
 /* SUCCESS */
 .success-card{display:none;background:rgba(74,170,90,0.08);border:1px solid rgba(74,170,90,0.3);padding:40px;text-align:center;}
 .success-icon{font-size:48px;display:block;margin-bottom:16px;}
-.success-title{font-family:var(--px);font-size:12px;color:var(--green);margin-bottom:12px;}
-.success-id{font-family:var(--px);font-size:9px;color:var(--dim);}
+.success-title{font-family:var(--px);font-size:23px;font-weight:700;color:var(--green);margin-bottom:12px;}
+.success-id{font-family:var(--px);font-size:18px;font-weight:700;color:var(--dim);}
 
 /* RECENT */
 .recent-section{margin-top:48px;}
-.recent-title{font-family:var(--px);font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.recent-title{font-family:var(--px);font-size:20px;font-weight:700;color:var(--gold);letter-spacing:0;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
 .ticket-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--border);margin-bottom:8px;transition:border-color .15s;}
 .ticket-row:hover{border-color:var(--steel);}
-.ticket-type-badge{font-family:var(--px);font-size:7px;padding:4px 8px;border:1px solid;flex-shrink:0;}
+.ticket-type-badge{font-family:var(--px);font-size:17px;font-weight:700;padding:4px 8px;border:1px solid;flex-shrink:0;}
 .ticket-info{flex:1;}
-.ticket-desc{font-size:13px;color:var(--text);margin-bottom:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:400px;}
-.ticket-meta{font-size:11px;color:var(--dim);}
-.ticket-status{font-family:var(--px);font-size:7px;padding:4px 8px;flex-shrink:0;}
+.ticket-desc{font-size:16px;color:var(--text);margin-bottom:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:400px;}
+.ticket-meta{font-size:15px;color:var(--dim);}
+.ticket-status{font-family:var(--px);font-size:17px;font-weight:700;padding:4px 8px;flex-shrink:0;}
 
 /* TOAST */
-#toast{position:fixed;bottom:24px;right:24px;z-index:600;padding:14px 20px;background:var(--card);border:1px solid var(--border);font-size:13px;color:var(--text);max-width:320px;transform:translateY(80px);opacity:0;transition:all .3s;}
+#toast{position:fixed;bottom:24px;right:24px;z-index:600;padding:14px 20px;background:var(--card);border:1px solid var(--border);font-size:16px;color:var(--text);max-width:320px;transform:translateY(80px);opacity:0;transition:all .3s;}
 #toast.show{transform:translateY(0);opacity:1;}
 #toast.error{border-color:var(--red);color:#c07070;}
 
-footer{background:var(--surf);border-top:1px solid var(--border);padding:24px 40px;text-align:center;font-family:var(--px);font-size:8px;color:var(--dim);margin-top:60px;}
+footer{background:var(--surf);border-top:1px solid var(--border);padding:24px 40px;text-align:center;font-family:var(--px);font-size:17px;font-weight:700;color:var(--dim);margin-top:60px;}
 footer a{color:var(--gold);text-decoration:none;}
 
 @media(max-width:600px){
@@ -103,20 +102,22 @@ footer a{color:var(--gold);text-decoration:none;}
   .form-card{padding:20px;}
 }
 </style>
+<link rel="stylesheet" href="assets/tb3d.css">
 </head>
 <body>
+<script src="assets/tb3d.js"></script>
 
 <div id="toast"></div>
 
 <nav>
   <a class="nav-logo" href="index.html">
-    <span class="nav-logo-text">BT 8BIT</span>
+    <span class="nav-logo-text">Tanks Battles 3D</span>
   </a>
   <a class="btn-nav" href="index.html">← Головна</a>
 </nav>
 
 <div class="hero">
-  <span class="hero-eye">Підтримка</span>
+  
   <h1 class="hero-title">Центр підтримки</h1>
   <p class="hero-desc">Знайшов баг? Скарга на гравця? Є ідея? Напиши нам — відповідаємо протягом 24 годин.</p>
 </div>
@@ -124,30 +125,30 @@ footer a{color:var(--gold);text-decoration:none;}
 <div class="page">
 
   <!-- ТИП ЗАЯВКИ -->
-  <div style="font-family:var(--px);font-size:9px;color:var(--gold);letter-spacing:2px;margin-bottom:16px;">Оберіть тип заявки</div>
+  <div style="font-family:var(--px);font-size:18px;font-weight:700;color:var(--gold);letter-spacing:0;margin-bottom:16px;">Оберіть тип заявки</div>
   <div class="type-grid" id="type-grid">
     <div class="type-card active" data-type="bug" onclick="selectType(this)">
-      <span class="type-icon">🐛</span>
+      <span class="type-icon"></span>
       <span class="type-label">Баг / Помилка</span>
     </div>
     <div class="type-card" data-type="report" onclick="selectType(this)">
-      <span class="type-icon">🚨</span>
+      <span class="type-icon"></span>
       <span class="type-label">Скарга на гравця</span>
     </div>
     <div class="type-card" data-type="idea" onclick="selectType(this)">
-      <span class="type-icon">💡</span>
+      <span class="type-icon"></span>
       <span class="type-label">Пропозиція / Ідея</span>
     </div>
     <div class="type-card" data-type="payment" onclick="selectType(this)">
-      <span class="type-icon">💳</span>
+      <span class="type-icon"></span>
       <span class="type-label">Проблема з платежем</span>
     </div>
     <div class="type-card" data-type="account" onclick="selectType(this)">
-      <span class="type-icon">👤</span>
+      <span class="type-icon"></span>
       <span class="type-label">Проблема з акаунтом</span>
     </div>
     <div class="type-card" data-type="other" onclick="selectType(this)">
-      <span class="type-icon">📝</span>
+      <span class="type-icon"></span>
       <span class="type-label">Інше</span>
     </div>
   </div>
@@ -169,7 +170,7 @@ footer a{color:var(--gold);text-decoration:none;}
     <div class="field">
       <label class="field-label">Email для відповіді <span style="color:var(--dim);font-weight:normal">(необов'язково, але рекомендуємо)</span></label>
       <input type="email" id="reporter-email" placeholder="your@email.com">
-      <div style="margin-top:6px;font-size:11px;color:var(--dim)">💡 Вкажи email якщо хочеш отримати відповідь — особливо для проблем з акаунтом або платежем</div>
+      <div style="margin-top:6px;font-size:15px;color:var(--dim)">Вкажи email якщо хочеш отримати відповідь — особливо для проблем з акаунтом або платежем</div>
     </div>
 
     <div class="field">
@@ -185,9 +186,9 @@ footer a{color:var(--gold);text-decoration:none;}
     <div class="field">
       <label class="field-label">Пріоритет</label>
       <select id="ticket-priority">
-        <option value="low">🟢 Низький — незначна проблема</option>
-        <option value="medium" selected>🟡 Середній — заважає грі</option>
-        <option value="high">🔴 Високий — критична помилка</option>
+        <option value="low">Низький — незначна проблема</option>
+        <option value="medium" selected>Середній — заважає грі</option>
+        <option value="high">Високий — критична помилка</option>
       </select>
     </div>
 
@@ -195,15 +196,15 @@ footer a{color:var(--gold);text-decoration:none;}
       <label class="field-label">Скріншот (необов'язково)</label>
       <div class="screenshot-drop" id="screenshot-drop">
         <input type="file" id="screenshot-input" accept="image/*" onchange="previewScreenshot(this)">
-        <span class="screenshot-icon">🖼️</span>
+        <span class="screenshot-icon"></span>
         <div class="screenshot-hint">
           Перетягни або натисни для вибору<br>
-          <span style="color:var(--dim);font-size:11px">PNG, JPG, WEBP — до 5MB</span>
+          <span style="color:var(--dim);font-size:15px">PNG, JPG, WEBP — до 5MB</span>
         </div>
       </div>
       <div class="screenshot-preview" id="screenshot-preview">
         <img id="screenshot-img" src="" alt="Скріншот">
-        <button class="screenshot-remove" onclick="removeScreenshot()">✕</button>
+        <button class="screenshot-remove" onclick="removeScreenshot()"></button>
       </div>
     </div>
 
@@ -213,21 +214,21 @@ footer a{color:var(--gold);text-decoration:none;}
     </div>
 
     <button class="submit-btn" id="submit-btn" onclick="submitTicket()">
-      📨 НАДІСЛАТИ ЗАЯВКУ
+      НАДІСЛАТИ ЗАЯВКУ
     </button>
   </div>
 
   <!-- SUCCESS -->
   <div class="success-card" id="success-card">
-    <span class="success-icon">✅</span>
+    <span class="success-icon"></span>
     <div class="success-title">Заявку прийнято!</div>
-    <div style="font-size:13px;color:var(--dim);margin-bottom:16px;line-height:1.7">
+    <div style="font-size:16px;color:var(--dim);margin-bottom:16px;line-height:1.7">
       Ми отримали твоє повідомлення і відповімо протягом 24 годин<br>у Telegram або Discord.
     </div>
     <div class="success-id" id="ticket-id-display"></div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">
-      <button onclick="resetForm()" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:var(--px);font-size:9px;cursor:pointer;">Нова заявка</button>
-      <a href="https://t.me/tanks_battles_3d" target="_blank" style="padding:10px 24px;background:var(--gold);color:var(--bg);font-family:var(--px);font-size:9px;text-decoration:none;">Telegram</a>
+      <button onclick="resetForm()" style="padding:10px 24px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:var(--px);font-size:18px;font-weight:700;cursor:pointer;">Нова заявка</button>
+      <a href="https://t.me/tanks_battles_3d" target="_blank" style="padding:10px 24px;background:var(--gold);color:var(--bg);font-family:var(--px);font-size:18px;font-weight:700;text-decoration:none;">Telegram</a>
     </div>
   </div>
 
@@ -240,7 +241,7 @@ footer a{color:var(--gold);text-decoration:none;}
 </div>
 
 <footer>
-  <p>© 2026 BT 8BIT · <a href="terms.html">Угода</a> · <a href="privacy.html">Конфіденційність</a> · <a href="index.html">Головна</a></p>
+  <p>© 2026 Tanks Battles 3D · <a href="terms.html">Угода</a> · <a href="privacy.html">Конфіденційність</a> · <a href="index.html">Головна</a></p>
 </footer>
 
 <script type="module">
