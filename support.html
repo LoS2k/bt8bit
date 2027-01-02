@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#0b1626">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tanks Battles 3D — Підтримка</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -474,13 +475,13 @@ async function loadMyTickets(uid) {
         ? t.createdAt.toDate().toLocaleDateString('uk-UA')
         : '—';
       return `<div class="ticket-row">
-        <div class="ticket-type-badge" style="color:${color};border-color:${color}44">${TYPE_LABELS[t.type]||t.type}</div>
+        <div class="ticket-type-badge" style="color:${color};border-color:${color}44">${TBX(TYPE_LABELS[t.type]||t.type)}</div>
         <div class="ticket-info">
           <div class="ticket-desc">${String(t.subject||'').replace(/[&<>"]/g, c => '&#'+c.charCodeAt(0)+';')}</div>
-          <div class="ticket-meta">${t.ticketId} · ${date}</div>
+          <div class="ticket-meta">${TBX(t.ticketId)} · ${date}</div>
         </div>
         <div class="ticket-status" style="color:${statusColor};border:1px solid ${statusColor}44;background:${statusColor}11;padding:4px 8px">
-          ${STATUS_LABELS[t.status]||t.status}
+          ${TBX(STATUS_LABELS[t.status]||t.status)}
         </div>
       </div>`;
     }).join('');
@@ -508,6 +509,6 @@ function showToast(msg, type) {
   t.textContent = msg; t.className = 'show' + (type ? ' ' + type : '');
   setTimeout(() => t.className = '', 3000);
 }
-</script>
+</script}
 </body>
 </html>

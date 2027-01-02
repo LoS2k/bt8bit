@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Tanks Battles 3D — Форум гравців. Обговорення, новини, ідеї та звіти про баги.">
 <title>Tanks Battles 3D — Форум</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));</script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
@@ -653,25 +654,25 @@ async function loadNews() {
       item.className = 'news-item-ext';
       item.innerHTML = `
         <div class="news-item-body">
-          <span class="news-item-tag">${n.tag||'Оновлення'}</span>
+          <span class="news-item-tag">${TBX(n.tag||'Оновлення')}</span>
           <h3 class="news-item-title">${escHtml(n.title||'—')}</h3>
           <div class="news-item-date">${date} · ${escHtml(n.authorNick||'Адмін')}</div>
           <p class="news-item-text">${escHtml(n.text||'').replace(/\n/g,'<br>')}</p>
         </div>
         <div class="news-item-footer">
-          <button class="news-toggle-comments" onclick="toggleNewsComments('${d.id}',this)">
+          <button class="news-toggle-comments" onclick="toggleNewsComments('${TBX(d.id)}',this)">
             💬 ${commentCount > 0 ? commentCount + ' коментарів' : 'Залишити коментар'}
           </button>
           <span class="news-comments-count">${commentCount > 0 ? '💬 ' + commentCount : ''}</span>
         </div>
-        <div class="news-comments-wrap" id="news-comments-${d.id}"></div>
+        <div class="news-comments-wrap" id="news-comments-${TBX(d.id)}"></div>
       `;
       el.appendChild(item);
     }
     // Update sidebar stats
     updateSidebarStats();
   } catch(e) {
-    el.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка завантаження</div><div class="empty-sub">${e.message}</div></div>`;
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка завантаження</div><div class="empty-sub">${TBX(e.message)}</div></div>`;
   }
 }
 
@@ -696,7 +697,7 @@ window.toggleNewsComments = async function(newsId, btn) {
           <div class="comment-date">${date}</div>
           <div class="comment-text">${escHtml(c.text||'').replace(/\n/g,'<br>')}</div>
           <div class="comment-actions">
-            <button class="comment-like-btn" onclick="likeComment('news_comments','${newsId}','${d.id}',this)">👍 ${c.likes||0}</button>
+            <button class="comment-like-btn" onclick="likeComment('news_comments','${newsId}','${TBX(d.id)}',this)">👍 ${TBX(c.likes||0)}</button>
           </div>
         </div>
       </div>`;
@@ -707,7 +708,7 @@ window.toggleNewsComments = async function(newsId, btn) {
     wrap.innerHTML = html;
     btn.textContent = `💬 Сховати коментарі`;
   } catch(e) {
-    wrap.innerHTML = `<div style="padding:16px;color:#c07070;font-size:15px">Помилка: ${e.message}</div>`;
+    wrap.innerHTML = `<div style="padding:16px;color:#c07070;font-size:15px">Помилка: ${TBX(e.message)}</div>`;
   }
 };
 
@@ -757,7 +758,7 @@ async function loadPosts(cat, filter = 'all', append = false) {
       const lastReply = p.lastReplyAt?.toDate ? formatDate(p.lastReplyAt.toDate()) : date;
       const badges = buildPostBadges(p);
       const statusBadge = buildStatusBadge(p);
-      return `<div class="post-row ${p.pinned?'pinned':''}" onclick="openPostDetail('${d.id}')">
+      return `<div class="post-row ${p.pinned?'pinned':''}" onclick="openPostDetail('${TBX(d.id)}')">
         <div class="post-avatar">${(p.authorNick||'?')[0].toUpperCase()}</div>
         <div class="post-main">
           <div class="post-badges">${badges}${statusBadge}</div>
@@ -765,14 +766,14 @@ async function loadPosts(cat, filter = 'all', append = false) {
           <div class="post-meta">
             <span>👤 ${escHtml(p.authorNick||'—')}</span>
             <span>📅 ${date}</span>
-            <span>💬 ${p.replyCount||0}</span>
-            <span>👁 ${p.views||0}</span>
+            <span>💬 ${TBX(p.replyCount||0)}</span>
+            <span>👁 ${TBX(p.views||0)}</span>
             ${p.tags?.length ? '<span>🏷 '+p.tags.slice(0,2).map(t=>escHtml(t)).join(', ')+'</span>' : ''}
           </div>
         </div>
         <div class="post-stats">
-          <span class="post-replies">${p.replyCount||0}</span>
-          <span class="post-views">👁 ${p.views||0}</span>
+          <span class="post-replies">${TBX(p.replyCount||0)}</span>
+          <span class="post-views">👁 ${TBX(p.views||0)}</span>
           <div style="font-size:15px;color:var(--dim);margin-top:4px">${lastReply}</div>
         </div>
       </div>`;
@@ -785,7 +786,7 @@ async function loadPosts(cat, filter = 'all', append = false) {
 
   } catch(e) {
     console.error(e);
-    if (!append) listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка</div><div class="empty-sub">${e.message}</div></div>`;
+    if (!append) listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка</div><div class="empty-sub">${TBX(e.message)}</div></div>`;
   }
 }
 
@@ -829,7 +830,7 @@ window.openPostDetail = async function(postId) {
           <div class="comment-date">${rd}</div>
           <div class="comment-text">${escHtml(r.text||'').replace(/\n/g,'<br>')}</div>
           <div class="comment-actions">
-            <button class="comment-like-btn" onclick="likeComment('forum_replies','${postId}','${d.id}',this)">👍 ${r.likes||0}</button>
+            <button class="comment-like-btn" onclick="likeComment('forum_replies','${postId}','${TBX(d.id)}',this)">👍 ${TBX(r.likes||0)}</button>
           </div>
         </div>
       </div>`;
@@ -849,17 +850,17 @@ window.openPostDetail = async function(postId) {
             </div>
           </div>
           <span class="post-date">${date}</span>
-          <span style="font-size:15px;color:var(--dim)">👁 ${(p.views||0)+1} · 💬 ${p.replyCount||0}</span>
+          <span style="font-size:15px;color:var(--dim)">👁 ${TBX((p.views||0)+1)} · 💬 ${TBX(p.replyCount||0)}</span>
         </div>
         <div class="post-detail-body">${escHtml(p.body||'').replace(/\n/g,'<br>')}</div>
         <div class="post-detail-actions">
-          <button class="post-action-btn" onclick="likePost('${postId}',this)">👍 ${p.likes||0} подобається</button>
+          <button class="post-action-btn" onclick="likePost('${postId}',this)">👍 ${TBX(p.likes||0)} подобається</button>
           ${p.tags?.length ? '<span style="font-size:15px;color:var(--dim)">🏷 '+p.tags.map(t=>escHtml(t)).join(', ')+'</span>' : ''}
         </div>
       </div>
       <div class="comments-section">
         <div class="comments-header">
-          <span class="comments-title">💬 Відповіді · ${p.replyCount||0}</span>
+          <span class="comments-title">💬 Відповіді · ${TBX(p.replyCount||0)}</span>
         </div>
         ${repliesHTML}
         <div class="comment-form" id="reply-form-${postId}">
@@ -868,7 +869,7 @@ window.openPostDetail = async function(postId) {
       </div>
     `;
   } catch(e) {
-    contentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка: ${e.message}</div></div>`;
+    contentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Помилка: ${TBX(e.message)}</div></div>`;
   }
 };
 
@@ -1049,9 +1050,9 @@ async function updateSidebarStats() {
     let hotHTML = '';
     hotSnap.forEach(d => {
       const p = d.data();
-      hotHTML += `<div class="top-post" onclick="openPostDetail('${d.id}')">
+      hotHTML += `<div class="top-post" onclick="openPostDetail('${TBX(d.id)}')">
         <div class="tp-title">${escHtml(p.title||'—')}</div>
-        <div class="tp-meta">👍 ${p.likes||0} · 💬 ${p.replyCount||0}</div>
+        <div class="tp-meta">👍 ${TBX(p.likes||0)} · 💬 ${TBX(p.replyCount||0)}</div>
       </div>`;
     });
     document.getElementById('sb-hot-posts').innerHTML = hotHTML || '<div style="font-size:15px;color:var(--dim)">Ще немає активних тем</div>';

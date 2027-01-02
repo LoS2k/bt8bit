@@ -38,6 +38,16 @@
     dispatchEvent(new CustomEvent('tb-lang', { detail: l }));
   };
 
+  // лічильник відвідувань: сторінка лише каже серверу, чи людина тут уперше взагалі й уперше сьогодні
+  try {
+    const day = new Date().toISOString().slice(0, 10), last = localStorage.getItem('tb_seen');
+    if (last !== day) {
+      localStorage.setItem('tb_seen', day);
+      fetch('/api/pulse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ever: !last, today: true }), keepalive: true }).catch(() => {});
+    } else if (!sessionStorage.getItem('tb_open')) fetch('/api/pulse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', keepalive: true }).catch(() => {});
+    sessionStorage.setItem('tb_open', '1');
+  } catch {}
+
   addEventListener('DOMContentLoaded', () => {
     document.querySelector('body > footer')?.remove();
     const end = document.createElement('footer');

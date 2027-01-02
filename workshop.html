@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Майстерня TB3D — створюй камуфляжі, голосуй за кращі роботи спільноти">
 <title>Майстерня — TB3D</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));</script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <style>
   
@@ -702,7 +703,7 @@ function renderGrid() {
 
   // Рендеримо текстури
   list.forEach(c => {
-    if (c.imageBase64) drawBase64(c.imageBase64, `canvas-${c.id}`);
+    if (c.imageBase64) drawBase64(c.imageBase64, `canvas-${TBX(c.id)}`);
   });
 }
 
@@ -716,10 +717,10 @@ function buildCard(c) {
   const stars   = renderMiniStars(c.ratingAvg||0, c.ratingCount||0);
   const date    = formatDate(c.createdAt);
 
-  return `<div class="camo-card${isTop?' featured':''}" onclick="openDetail('${c.id}')">
+  return `<div class="camo-card${isTop?' featured':''}" onclick="openDetail('${TBX(c.id)}')">
     <div class="camo-status-bar ${barCls}"></div>
     <div class="camo-preview">
-      <canvas id="canvas-${c.id}" width="64" height="64" style="image-rendering:pixelated;width:100%;height:100%"></canvas>
+      <canvas id="canvas-${TBX(c.id)}" width="64" height="64" style="image-rendering:pixelated;width:100%;height:100%"></canvas>
       ${isNew  ? '<span class="camo-badge new">NEW</span>'  : ''}
       ${isTop  ? '<span class="camo-badge top">TOP</span>'  : ''}
       ${isHot  ? '<span class="camo-badge hot">HOT</span>'  : ''}
@@ -732,8 +733,8 @@ function buildCard(c) {
         <span style="margin-left:auto;font-family:var(--px);font-size:17px;font-weight:700;color:var(--dim)">${date}</span>
       </div>
       <div class="camo-actions" onclick="event.stopPropagation()">
-        <button class="camo-like-btn${liked?' liked':''}" onclick="toggleCardLike('${c.id}',this)">
-          ❤️ <span class="like-count">${c.likes||0}</span>
+        <button class="camo-like-btn${liked?' liked':''}" onclick="toggleCardLike('${TBX(c.id)}',this)">
+          ❤️ <span class="like-count">${TBX(c.likes||0)}</span>
         </button>
         <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
           ${stars}
@@ -744,6 +745,7 @@ function buildCard(c) {
 }
 
 function renderMiniStars(avg, count) {
+  avg = +avg || 0; count = +count || 0;
   const full = Math.round(avg);
   let s = '<div class="star-rating">';
   for (let i=1;i<=5;i++) s += `<span class="star${i<=full?' filled':''}">★</span>`;
@@ -945,7 +947,7 @@ async function loadComments(camoId) {
         <div class="comment-body">
           <div class="comment-meta">
             <span class="comment-nick">${escHtml(c.authorNickname||'Гравець')}</span>
-            <span class="comment-date">${formatDate(c.createdAt)}</span>
+            <span class="comment-date">${TBX(formatDate(c.createdAt))}</span>
           </div>
           <div class="comment-text">${escHtml(c.text||'')}</div>
         </div>
@@ -998,9 +1000,9 @@ function loadTopAuthors() {
       <div class="author-avatar">👤</div>
       <div class="author-info">
         <div class="author-name">${escHtml(a.name||'Невідомий')}</div>
-        <div class="author-count">${a.count} робіт</div>
+        <div class="author-count">${TBX(a.count)} робіт</div>
       </div>
-      <span class="author-likes">❤️ ${a.likes}</span>
+      <span class="author-likes">❤️ ${TBX(a.likes)}</span>
     </div>
   `).join('');
 }

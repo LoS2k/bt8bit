@@ -9,6 +9,7 @@
 <meta name="description" content="Tanks Battles 3D — Галерея скріншотів гравців. Найкращі моменти танкових боїв.">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <title>Tanks Battles 3D — Галерея / Gallery</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));</script>
 <style>
 
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -291,7 +292,7 @@ async function loadGallery() {
     renderGallery();
   } catch(e) {
     document.getElementById('gallery-grid').innerHTML =
-      `<div class="empty-state" style="column-span:all"><span class="empty-icon">⚠️</span><div>${e.message}</div></div>`;
+      `<div class="empty-state" style="column-span:all"><span class="empty-icon">⚠️</span><div>${TBX(e.message)}</div></div>`;
   }
 }
 
@@ -319,7 +320,7 @@ function renderGallery() {
     const date  = p.createdAt?.toDate
       ? p.createdAt.toDate().toLocaleDateString('uk-UA')
       : '—';
-    return `<div class="gallery-item" onclick="openLightbox('${p.id}')">
+    return `<div class="gallery-item" onclick="openLightbox('${TBX(p.id)}')">
       <img src="${gesc(p.imageUrl)}" alt="${gesc(p.caption)}" loading="lazy"
            onerror="this.style.background='var(--surf)';this.style.minHeight='160px'">
       <div class="gallery-item-info">
@@ -328,8 +329,8 @@ function renderGallery() {
         <div class="gallery-item-footer">
           <span class="gallery-item-tag" style="color:${color};border-color:${color}44">${label}</span>
           <button class="gallery-item-likes ${liked?'liked':''}"
-            onclick="event.stopPropagation();toggleLike('${p.id}')">
-            ♥ <span id="likes-${p.id}">${p.likes||0}</span>
+            onclick="event.stopPropagation();toggleLike('${TBX(p.id)}')">
+            ♥ <span id="likes-${TBX(p.id)}">${TBX(p.likes||0)}</span>
           </button>
         </div>
         <div class="gallery-item-date">${date}</div>

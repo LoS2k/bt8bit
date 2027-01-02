@@ -9,6 +9,7 @@
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5175223149552960" crossorigin="anonymous"></script>
 <title>Tanks Battles 3D — Особистий кабінет</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));</script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
@@ -132,7 +133,7 @@
       let data;
       if(!snap.exists()){
         data={ nickname:user.displayName||user.email.split('@')[0]||'Гравець', level:1,xp:0,
-          gold:500,metal:0,fuel:100,diamonds:10,coins:1000, battles:0,wins:0,losses:0,kills:0,
+          gold:500,metal:0,fuel:100,coins:1000, battles:0,wins:0,losses:0,kills:0,
           totalDamage:0, rating:0, ratingHistory:[], battleLog:[],
           role:'user',banned:false,clanId:'', loginDates:[],
           seasonBest:{ damage:0,wr:0,streak:0,month:'' },
@@ -186,7 +187,7 @@
       const s=await getDoc(doc(db,'players',uid)); const p=s.data(); if(!p) return;
       const n=Math.max(1,p.battles||0);
       el.innerHTML=`<div class="pl-head"><h2>${TB.esc(p.nickname||'?')}</h2><button class="search-btn" id="pl-cmp">Порівняти зі мною</button></div>
-        <p>Рейтинг ${(p.rating||0).toLocaleString('uk-UA')}, боїв ${(p.battles||0).toLocaleString('uk-UA')}, перемог ${Math.round(100*(p.wins||0)/n)}%, урон за бій ${Math.round((p.totalDamage||0)/n).toLocaleString('uk-UA')}</p>
+        <p>Рейтинг ${TBX((p.rating||0).toLocaleString('uk-UA'))}, боїв ${TBX((p.battles||0).toLocaleString('uk-UA'))}, перемог ${Math.round(100*(p.wins||0)/n)}%, урон за бій ${Math.round((p.totalDamage||0)/n).toLocaleString('uk-UA')}</p>
         <div class="kkd-box" id="pl-kkd"></div><h2 class="part">Активність</h2><div id="pl-heat"></div><h2 class="part">Останні бої</h2><div id="pl-feed"></div>`;
       document.getElementById('pl-cmp').onclick=()=>comparePlayer(uid);
       await loadBattles(uid,p,{kkd:'pl-kkd',heat:'pl-heat',feed:'pl-feed'});
@@ -240,10 +241,10 @@
         const lvl=blds[b.key]||0,pct=Math.round(lvl/b.max*100);
         return`<div style="background:var(--surface);border:1px solid var(--border);padding:12px;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <span style="font-size:18px">${b.icon}</span>
+            <span style="font-size:18px">${TBX(b.icon)}</span>
             <div>
-              <div style="font-size:15px;color:#fff">${b.name}</div>
-              <div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--gold)">РВ ${lvl}/${b.max}</div>
+              <div style="font-size:15px;color:#fff">${TBX(b.name)}</div>
+              <div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--gold)">РВ ${lvl}/${TBX(b.max)}</div>
             </div>
           </div>
           <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
@@ -289,15 +290,15 @@
             const canAct = canManage && !isMe && (isLeader || (!isL && !isO));
             const nick_esc = (m.nickname||'').replace(/[^\p{L}\p{N} _.\-\[\]]/gu,'');
             const actTd = canManage ? `<td style="padding:8px 10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:center">${canAct
-              ? `<button onclick="openClanMemberModal('${m.uid}','${nick_esc}','${clanId}')" style="padding:4px 10px;background:transparent;border:1px solid var(--border);color:var(--dim);font-size:15px;cursor:pointer;transition:all .2s;font-family:inherit" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dim)'">Профіль ↗</button>` : ''}</td>` : '';
+              ? `<button onclick="openClanMemberModal('${TBX(m.uid)}','${nick_esc}','${clanId}')" style="padding:4px 10px;background:transparent;border:1px solid var(--border);color:var(--dim);font-size:15px;cursor:pointer;transition:all .2s;font-family:inherit" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dim)'">Профіль ↗</button>` : ''}</td>` : '';
             return`<tr style="${isMe?'background:rgba(232,188,56,0.04)':''}">
               <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3)">
                 <span style="font-size:16px;color:${isMe?'var(--gold)':'#fff'}">${TB.esc(m.nickname||'—')}${isMe?' ✦':''}</span>
-                <div style="font-size:15px;color:var(--dim)">LVL ${m.level||1} · ${m.clanContrib?'⭐ '+m.clanContrib:'нема вкладу'}</div>
+                <div style="font-size:15px;color:var(--dim)">LVL ${TBX(m.level||1)} · ${m.clanContrib?'⭐ '+TBX(m.clanContrib):'нема вкладу'}</div>
               </td>
               <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);font-size:15px;color:${rc}">${role}</td>
-              <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:right;font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--gold)">${(m.rating||0).toLocaleString()}</td>
-              <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:right;font-size:15px;color:var(--dim)">${m.battles||0}</td>
+              <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:right;font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--gold)">${TBX((m.rating||0).toLocaleString())}</td>
+              <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:right;font-size:15px;color:var(--dim)">${TBX(m.battles||0)}</td>
               <td style="padding:10px;border-bottom:1px solid rgba(26,48,80,.3);text-align:right;font-size:15px;color:${wr>=50?'#4aaa5a':'var(--dim)'}">${wr}%</td>
               ${actTd}
             </tr>`;
@@ -315,13 +316,13 @@
           try{
             const qSnap = await getDocs(query(collection(db,'players'), where('clanId','==',clanId), limit(25)));
             renderMembersTable(qSnap.docs.map(d=>({uid:d.id,...d.data()})));
-          }catch(e2){ mEl.innerHTML=`<div style="font-size:15px;color:var(--dim)">Помилка: ${e2.message}</div>`; }
+          }catch(e2){ mEl.innerHTML=`<div style="font-size:15px;color:var(--dim)">Помилка: ${TBX(e2.message)}</div>`; }
         }
       } else {
         try{
           const qSnap = await getDocs(query(collection(db,'players'), where('clanId','==',clanId), limit(25)));
           renderMembersTable(qSnap.docs.map(d=>({uid:d.id,...d.data()})));
-        }catch(e){ mEl.innerHTML=`<div style="font-size:15px;color:var(--dim)">Помилка: ${e.message}</div>`; }
+        }catch(e){ mEl.innerHTML=`<div style="font-size:15px;color:var(--dim)">Помилка: ${TBX(e.message)}</div>`; }
       }
 
       const wEl=document.getElementById('clan-wars-list');
@@ -338,7 +339,7 @@
             return`<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(26,48,80,.3);">
               <div style="font-family:var(--font-d);font-size:18px;font-weight:700;color:${won?'#4aaa5a':'#aa4a4a'};width:48px;flex-shrink:0">${won?'WIN':'LOSS'}</div>
               <div style="flex:1;font-size:16px;color:var(--text)">vs ${TB.esc(w.enemy||'—')}</div>
-              <div style="font-size:23px;font-weight:700;color:var(--dim);font-family:var(--font-d)">${w.score||'—'}</div>
+              <div style="font-size:23px;font-weight:700;color:var(--dim);font-family:var(--font-d)">${TBX(w.score||'—')}</div>
               <div style="font-size:15px;color:var(--dim)">${date}</div>
             </div>`;
           }).join('');
@@ -347,6 +348,14 @@
     }catch(e){ console.error('loadClanData error:',e); }
   }
 
+  // Операція з гаманцем на сервері. null - api/wallet ще не працює
+  window.askWallet=async body=>{
+    const token=await _currentUser.getIdToken();
+    const r=await fetch('/api/wallet',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+    if([404,405,503].includes(r.status)) return null;
+    return await r.json();
+  };
+
   window.activatePromo=async()=>{
     const code=document.getElementById('promo-input').value.trim().toUpperCase();
     if(!code){showToast('Введи промокод!','error');return;}
@@ -354,6 +363,17 @@
     const btn=document.getElementById('promo-btn');
     btn.disabled=true; btn.textContent='...';
     try{
+      // гаманець рахує сервер; поки його немає, працює старий шлях
+      const viaServer=await window.askWallet({do:'promo',code});
+      if(viaServer){
+        const why={BAD_CODE:'Промокод не знайдено!',USED:'Вже використано!',EXPIRED:'Термін дії вичерпано!'};
+        if(viaServer.error){showToast(why[viaServer.error]||'Не вдалося, спробуй ще раз','error');return;}
+        showToast('✅ Активовано! '+Object.entries(viaServer.reward||{}).map(([k,v])=>`+${v} ${k}`).join(', '));
+        document.getElementById('promo-input').value='';
+        const mine=await getDoc(doc(db,'players',_currentUser.uid));
+        if(mine.exists()) fillProfile(mine.data());
+        return;
+      }
       const snap=await getDoc(doc(db,'promocodes',code));
       if(!snap.exists()){showToast('Промокод не знайдено!','error');return;}
       const promo=snap.data(); const uid=_currentUser.uid;
@@ -395,7 +415,7 @@
         const uid=d.id;
         html+=`<div class="search-result-row" tabindex="0" onclick="openPlayer('${uid}')">
           <div class="sr-avatar">${TB.esc((p.nickname||'?')[0].toUpperCase())}</div>
-          <div class="sr-info"><div class="sr-nick">${TB.esc(p.nickname||'—')}</div><div class="sr-meta">LVL ${p.level||1} · ${p.battles||0} боїв · ${wr}% WR</div></div>
+          <div class="sr-info"><div class="sr-nick">${TB.esc(p.nickname||'—')}</div><div class="sr-meta">LVL ${TBX(p.level||1)} · ${TBX(p.battles||0)} боїв · ${wr}% WR</div></div>
           <div class="sr-stats"><div class="sr-dmg">🔥 ${dmgK}</div><div class="sr-legend">⚡ Легенда ${ll.level}</div></div>
           <div class="sr-compare">Відкрити</div>
         </div>`;
@@ -435,9 +455,9 @@
     metrics.forEach(m=>{
       const winner=m.v1>m.v2?1:m.v2>m.v1?2:0;
       rows+=`<tr>
-        <td class="cmp-val ${winner===1?'cmp-win':''}">${m.fmt(m.v1)}</td>
-        <td class="cmp-label">${m.label}</td>
-        <td class="cmp-val ${winner===2?'cmp-win':''}">${m.fmt(m.v2)}</td>
+        <td class="cmp-val ${winner===1?'cmp-win':''}">${TBX(m.fmt(m.v1))}</td>
+        <td class="cmp-label">${TBX(m.label)}</td>
+        <td class="cmp-val ${winner===2?'cmp-win':''}">${TBX(m.fmt(m.v2))}</td>
       </tr>`;
     });
     el.innerHTML=`
@@ -1199,7 +1219,7 @@
         <div style="background:var(--card);border:1px solid var(--border);padding:20px;margin-bottom:20px;">
           <div style="font-family:var(--font-d);font-size:18px;font-weight:700;color:var(--gold);letter-spacing:0;margin-bottom:16px">НАГОРОДИ ЗА РЕФЕРАЛА</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div style="background:var(--surface);border:1px solid var(--border);padding:16px;text-align:center;"><div style="font-size:28px;margin-bottom:8px"></div><div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Тобі</div><div style="font-size:16px;color:var(--gold)">+500 золота</div><div style="font-size:15px;color:var(--dim)">за кожного друга</div></div>
+            <div style="background:var(--surface);border:1px solid var(--border);padding:16px;text-align:center;"><div style="font-size:28px;margin-bottom:8px"></div><div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Тобі</div><div style="font-size:16px;color:var(--gold)">+500 золота</div><div style="font-size:15px;color:var(--dim)">за друга, який зіграє кілька боїв</div></div>
             <div style="background:var(--surface);border:1px solid var(--border);padding:16px;text-align:center;"><div style="font-size:28px;margin-bottom:8px"></div><div style="font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">Другу</div><div style="font-size:16px;color:var(--green)">+300 золота</div><div style="font-size:15px;color:var(--dim)">при реєстрації</div></div>
           </div>
         </div>
@@ -1365,19 +1385,19 @@ window.registerEmailForm=async()=>{
 };
 
 const LEGEND_MILESTONES=[
-  {level:1,dmg:0,reward:'Старт подорожі',icon:'⚡',type:'start'},
-  {level:2,dmg:500000,reward:'+100 Кресленики',icon:'📐',type:'resource'},
-  {level:3,dmg:1500000,reward:'+200 Паливо',icon:'⛽',type:'resource'},
-  {level:5,dmg:3000000,reward:'Рамка «Ветеран»',icon:'🖼️',type:'cosmetic'},
-  {level:7,dmg:6000000,reward:'+500 Золото',icon:'⭐',type:'resource'},
-  {level:10,dmg:10000000,reward:'Лабораторія рвн 4',icon:'🔬',type:'base'},
-  {level:15,dmg:20000000,reward:'Камуфляж «Легендарний»',icon:'🎨',type:'cosmetic'},
-  {level:20,dmg:35000000,reward:'Банк рвн 5',icon:'🏦',type:'base'},
-  {level:25,dmg:55000000,reward:'+20% ліміт палива',icon:'🛢️',type:'permanent'},
-  {level:30,dmg:80000000,reward:'Аватарка «Командир»',icon:'👤',type:'cosmetic'},
-  {level:40,dmg:120000000,reward:'Завод рвн 6',icon:'🏭',type:'base'},
-  {level:50,dmg:200000000,reward:'🏆 Унікальний танк',icon:'🏆',type:'legendary'},
-  {level:60,dmg:350000000,reward:'Легендарний камуфляж',icon:'💎',type:'legendary'},
+  {level:1,dmg:0,reward:'Новобранець',icon:'⚡',type:'start'},
+  {level:2,dmg:500000,reward:'Навідник',icon:'📐',type:'resource'},
+  {level:3,dmg:1500000,reward:'Мисливець',icon:'⛽',type:'resource'},
+  {level:5,dmg:3000000,reward:'Ветеран',icon:'🖼️',type:'cosmetic'},
+  {level:7,dmg:6000000,reward:'Ас',icon:'⭐',type:'resource'},
+  {level:10,dmg:10000000,reward:'Танковий ас',icon:'🔬',type:'base'},
+  {level:15,dmg:20000000,reward:'Гроза броні',icon:'🎨',type:'cosmetic'},
+  {level:20,dmg:35000000,reward:'Командир роти',icon:'🏦',type:'base'},
+  {level:25,dmg:55000000,reward:'Командир батальйону',icon:'🛢️',type:'permanent'},
+  {level:30,dmg:80000000,reward:'Командир бригади',icon:'👤',type:'cosmetic'},
+  {level:40,dmg:120000000,reward:'Гвардія фронту',icon:'🏭',type:'base'},
+  {level:50,dmg:200000000,reward:'Герой фронту',icon:'🏆',type:'legendary'},
+  {level:60,dmg:350000000,reward:'Легенда',icon:'💎',type:'legendary'},
 ];
 window.getLegendLevel=function(totalDmg){
   let cur=LEGEND_MILESTONES[0];
@@ -1406,11 +1426,11 @@ window.buildLegend=function(totalDmg){
   document.getElementById('legend-milestones').innerHTML=LEGEND_MILESTONES.map(m=>{
     const unlocked=totalDmg>=m.dmg,isCur=m.level===cur.level;
     return`<div class="legend-milestone${isCur?' current':unlocked?' unlocked':''}">
-      <div class="milestone-icon">${m.icon}</div>
+      <div class="milestone-icon">${TBX(m.icon)}</div>
       <div class="milestone-info">
-        <div class="milestone-lvl" style="color:${typeColor[m.type]||'var(--dim)'}">РІВЕНЬ ${m.level}</div>
-        <div class="milestone-reward">${m.reward}</div>
-        <div class="milestone-req">${m.dmg>0?m.dmg.toLocaleString()+' урону':'Стартова нагорода'}</div>
+        <div class="milestone-lvl" style="color:${TBX(typeColor[m.type]||'var(--dim)')}">РІВЕНЬ ${TBX(m.level)}</div>
+        <div class="milestone-reward">${TBX(m.reward)}</div>
+        <div class="milestone-req">${TBX(m.dmg>0?m.dmg.toLocaleString()+' урону':'Стартова нагорода')}</div>
       </div>
       <div class="milestone-check">${unlocked?'✅':'🔒'}</div>
     </div>`;
@@ -1491,11 +1511,11 @@ function renderInv(){
       const isSpecial=!!SPECIAL_ITEMS[type];
       const specColor=isSpecial?SPECIAL_ITEMS[type].color:rc(rarity);
       const badge=isListed?`<div class="inv-badge on-sale">ПРОДАЖ</div>`:isRented?`<div class="inv-badge on-rent">ОРЕНДА</div>`:'';
-      const btnTxt=isListed?'✕ Зняти з продажу':isRented?`В оренді до ${item.rentExpires||'—'}`:'Ринок ще закритий';
+      const btnTxt=isListed?'✕ Зняти з продажу':isRented?`В оренді до ${TBX(item.rentExpires||'—')}`:'Ринок ще закритий';
       const btnCls=isListed||isRented?'inv-sell-btn cancel':'inv-sell-btn';
       const disabled=isRented?'disabled style="opacity:.5;cursor:not-allowed"':'';
-      const listInfo=isListed?`<div style="font-size:15px;color:var(--green);margin-bottom:4px">На продажу: ${item.listPrice||0} ${item.listCurr||''}</div>`:'';
-      return`<div class="inv-card ${isListed?'listed':isRented?'rented':''}">${badge}${getItemSVG(item)}<div class="inv-card-name" style="${isSpecial?'color:'+specColor:''}">${item.itemName||item.name||'—'}</div><div class="inv-card-meta" style="color:${specColor}">${isSpecial?SPECIAL_ITEMS[type].label:rl(rarity)}</div>${listInfo}${type==='nickname_change'&&!isListed&&!isRented?`<button class="inv-sell-btn" style="margin-bottom:6px" onclick="openRename()">Використати</button>`:''}${item.source==='gift'?'':`<button class="${btnCls}" ${disabled} onclick="openSellModal('${item.id}')">${btnTxt}</button>`}</div>`;
+      const listInfo=isListed?`<div style="font-size:15px;color:var(--green);margin-bottom:4px">На продажу: ${TBX(item.listPrice||0)} ${TBX(item.listCurr||'')}</div>`:'';
+      return`<div class="inv-card ${isListed?'listed':isRented?'rented':''}">${badge}${getItemSVG(item)}<div class="inv-card-name" style="${isSpecial?'color:'+specColor:''}">${TBX(item.itemName||item.name||'—')}</div><div class="inv-card-meta" style="color:${specColor}">${isSpecial?SPECIAL_ITEMS[type].label:rl(rarity)}</div>${listInfo}${type==='nickname_change'&&!isListed&&!isRented?`<button class="inv-sell-btn" style="margin-bottom:6px" onclick="openRename()">Використати</button>`:''}${item.source==='gift'?'':`<button class="${btnCls}" ${disabled} onclick="openSellModal('${TBX(item.id)}')">${btnTxt}</button>`}</div>`;
     }).join('');
 }
 
@@ -1744,12 +1764,12 @@ window.initReferral=async function(){
     const {getDocs,collection,query,where}=await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
     const snap=await getDocs(query(collection(window._db,'players'),where('referredBy','==',uid)));
     const refs=snap.docs.map(d=>d.data());
-    const earned=refs.length*500;
+    const earned=refs.filter(r=>r.refPaid!==false).length*500;
     document.getElementById('ref-count').textContent=refs.length;
     document.getElementById('ref-earned').textContent=earned.toLocaleString();
     const list=document.getElementById('ref-list');
     if(!refs.length){list.innerHTML=`<div style="text-align:center;padding:30px;color:var(--dim);font-size:16px">😔 Ще немає запрошених гравців</div>`;}
-    else{list.innerHTML=refs.map(r=>{const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('uk-UA'):'—';return`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px"><div><div style="font-size:16px;color:#fff">${r.nickname||'—'}</div><div style="font-size:15px;color:var(--dim)">${date}</div></div><div style="font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--gold)">+500 ⭐</div></div>`;}).join('');}
+    else{list.innerHTML=refs.map(r=>{const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('uk-UA'):'—';return`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px"><div><div style="font-size:16px;color:#fff">${TBX(r.nickname||'—')}</div><div style="font-size:15px;color:var(--dim)">${date}</div></div><div style="font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--gold)">${r.refPaid===false?'ще грає':'+500 ⭐'}</div></div>`;}).join('');}
   }catch(e){console.warn('Referral load error:',e);}
 };
 window.copyRefLink=function(){const link=document.getElementById('ref-link-display')?.textContent;if(!link||link==='Завантаження...') return;navigator.clipboard.writeText(link).then(()=>showToast('✅ Посилання скопійовано!')).catch(()=>showToast('Помилка копіювання','error'));};
@@ -1760,12 +1780,11 @@ async function checkReferral(){
   const u=window._currentUser;
   if(!refUid||!u||refUid===u.uid) return;
   try{
-    const {doc,getDoc,updateDoc,increment}=await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+    const {doc,getDoc}=await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
     const mySnap=await getDoc(doc(window._db,'players',u.uid));
     if(!mySnap.exists()||mySnap.data().referredBy) return;
-    await updateDoc(doc(window._db,'players',u.uid),{referredBy:refUid,referredAt:new Date()});
-    await updateDoc(doc(window._db,'players',u.uid),{gold:increment(300)});
-    await updateDoc(doc(window._db,'players',refUid),{gold:increment(500)});
+    const r=await window.askWallet({do:'refer',by:refUid});
+    if(!r||r.error) return;
     showToast('🎁 Ти прийшов по реферальному посиланню! +300 золота!');
     window.history.replaceState({},'',window.location.pathname);
   }catch(e){console.warn('Referral check error:',e);}
@@ -2037,13 +2056,13 @@ function renderAchievements(){
     if(a.secret&&!a.unlocked) return`<div class="ach-row secret"><div class="ach-icon">🔒</div><div class="ach-info"><div class="ach-name">Секретне досягнення</div><div class="ach-desc">Продовжуй грати</div></div><div class="ach-status"><div class="ach-xp">+2000 XP</div></div></div>`;
     const pct2=Math.min(100,Math.round((a.progress||0)/(a.total||1)*100));
     const showBar=!a.unlocked&&a.total>1;
-    const rewardText=a.reward?`<span style="color:var(--gold)">🎁 + Аватар "${AVATARS.find(av=>av.id===a.reward)?.name||''}"</span>`:`<span style="color:var(--dim)">+${a.xp} XP</span>`;
+    const rewardText=a.reward?`<span style="color:var(--gold)">🎁 + Аватар "${AVATARS.find(av=>av.id===a.reward)?.name||''}"</span>`:`<span style="color:var(--dim)">+${TBX(a.xp)} XP</span>`;
     return`<div class="ach-row ${a.unlocked?'unlocked':''}">
-      <div class="ach-icon">${a.icon}</div>
-      <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div><div class="ach-reward">${rewardText}</div>
-      ${showBar?`<div class="ach-progress"><div class="ach-prog-bar"><div class="ach-prog-fill" style="width:${pct2}%"></div></div><div class="ach-prog-label">${(a.progress||0).toLocaleString()} / ${a.total.toLocaleString()}</div></div>`:''}
+      <div class="ach-icon">${TBX(a.icon)}</div>
+      <div class="ach-info"><div class="ach-name">${TBX(a.name)}</div><div class="ach-desc">${TBX(a.desc)}</div><div class="ach-reward">${rewardText}</div>
+      ${showBar?`<div class="ach-progress"><div class="ach-prog-bar"><div class="ach-prog-fill" style="width:${pct2}%"></div></div><div class="ach-prog-label">${TBX((a.progress||0).toLocaleString())} / ${TBX(a.total.toLocaleString())}</div></div>`:''}
       </div>
-      <div class="ach-status"><div class="ach-check">${a.unlocked?'✅':'⬜'}</div><div class="ach-xp">+${a.xp} XP</div></div>
+      <div class="ach-status"><div class="ach-check">${a.unlocked?'✅':'⬜'}</div><div class="ach-xp">+${TBX(a.xp)} XP</div></div>
     </div>`;
   }).join('');
 }
@@ -2231,23 +2250,23 @@ window.openClanMemberModal=function(uid,nick,clanId){
   const actEl=document.getElementById('clan-member-actions');
   const isLeader=window._isLeader;
   const isOfficer=window._isOfficer;
-  infoEl.innerHTML=`<div style="font-size:16px;color:#fff;margin-bottom:4px;">${nick}</div><div style="font-size:15px;color:var(--dim)">UID: ${uid.slice(0,12)}...</div>`;
+  infoEl.innerHTML=`<div style="font-size:16px;color:#fff;margin-bottom:4px;">${TBX(nick)}</div><div style="font-size:15px;color:var(--dim)">UID: ${uid.slice(0,12)}...</div>`;
   const c=window._clanData||{};
   const isTargetLeader=c.leaderId===uid;
   const isTargetOfficer=(c.officers||[]).includes(uid);
   const btnStyle='padding:11px;background:transparent;border:1px solid var(--border);color:var(--dim);font-size:12px;cursor:pointer;text-align:left;transition:all .2s;width:100%;';
   let btns='';
   if(isLeader&&!isTargetLeader&&!isTargetOfficer){
-    btns+=`<button style="${btnStyle}" onmouseover="this.style.borderColor='var(--steel)';this.style.color='var(--steel)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dim)'" onclick="clanAction('promote','${uid}','${clanId}','${nick}')">⭐ Підвищити до офіцера</button>`;
+    btns+=`<button style="${btnStyle}" onmouseover="this.style.borderColor='var(--steel)';this.style.color='var(--steel)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dim)'" onclick="clanAction('promote','${uid}','${clanId}','${TBX(nick)}')">⭐ Підвищити до офіцера</button>`;
   }
   if(isLeader&&isTargetOfficer){
-    btns+=`<button style="${btnStyle}" onmouseover="this.style.borderColor='var(--dim)'" onmouseout="this.style.borderColor='var(--border)'" onclick="clanAction('demote','${uid}','${clanId}','${nick}')">↓ Знизити до рядового</button>`;
+    btns+=`<button style="${btnStyle}" onmouseover="this.style.borderColor='var(--dim)'" onmouseout="this.style.borderColor='var(--border)'" onclick="clanAction('demote','${uid}','${clanId}','${TBX(nick)}')">↓ Знизити до рядового</button>`;
   }
   if(isLeader&&!isTargetLeader){
-    btns+=`<button style="padding:11px;background:transparent;border:1px solid rgba(170,74,74,0.4);color:#a05050;font-size:15px;cursor:pointer;text-align:left;transition:all .2s;width:100%;" onmouseover="this.style.borderColor='#aa4a4a';this.style.color='#c07070'" onmouseout="this.style.borderColor='rgba(170,74,74,0.4)';this.style.color='#a05050'" onclick="clanAction('kick','${uid}','${clanId}','${nick}')">❌ Виключити з клану</button>`;
+    btns+=`<button style="padding:11px;background:transparent;border:1px solid rgba(170,74,74,0.4);color:#a05050;font-size:15px;cursor:pointer;text-align:left;transition:all .2s;width:100%;" onmouseover="this.style.borderColor='#aa4a4a';this.style.color='#c07070'" onmouseout="this.style.borderColor='rgba(170,74,74,0.4)';this.style.color='#a05050'" onclick="clanAction('kick','${uid}','${clanId}','${TBX(nick)}')">❌ Виключити з клану</button>`;
   }
   if((isLeader||isOfficer)&&!isTargetLeader&&!isTargetOfficer){
-    btns+=`<button style="padding:11px;background:transparent;border:1px solid rgba(170,74,74,0.3);color:#a05050;font-size:15px;cursor:pointer;text-align:left;transition:all .2s;width:100%;" onclick="clanAction('kick','${uid}','${clanId}','${nick}')">❌ Виключити</button>`;
+    btns+=`<button style="padding:11px;background:transparent;border:1px solid rgba(170,74,74,0.3);color:#a05050;font-size:15px;cursor:pointer;text-align:left;transition:all .2s;width:100%;" onclick="clanAction('kick','${uid}','${clanId}','${TBX(nick)}')">❌ Виключити</button>`;
   }
   if(!btns) btns=`<div style="color:var(--dim);font-size:15px;text-align:center;padding:16px;">Недостатньо прав</div>`;
   actEl.innerHTML=btns;
@@ -2255,20 +2274,20 @@ window.openClanMemberModal=function(uid,nick,clanId){
 };
 window.closeClanMemberModal=function(){document.getElementById('clan-member-modal').style.display='none';};
 window.clanAction=async function(action,targetUid,clanId,nick){
-  if(!confirm({promote:`Підвищити ${nick} до офіцера?`,demote:`Знизити ${nick} до рядового?`,kick:`Виключити ${nick} з клану?`}[action])) return;
+  if(!confirm({promote:`Підвищити ${TBX(nick)} до офіцера?`,demote:`Знизити ${TBX(nick)} до рядового?`,kick:`Виключити ${TBX(nick)} з клану?`}[action])) return;
   const {doc,updateDoc,arrayUnion,arrayRemove}=await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
   const db=window._db;
   try{
     if(action==='promote'){
       await updateDoc(doc(db,'clans',clanId),{officers:arrayUnion(targetUid)});
-      showToast(`✅ ${nick} підвищено до офіцера`);
+      showToast(`✅ ${TBX(nick)} підвищено до офіцера`);
     } else if(action==='demote'){
       await updateDoc(doc(db,'clans',clanId),{officers:arrayRemove(targetUid)});
-      showToast(`✅ ${nick} знижено до рядового`);
+      showToast(`✅ ${TBX(nick)} знижено до рядового`);
     } else if(action==='kick'){
       await updateDoc(doc(db,'clans',clanId),{members:arrayRemove(targetUid),officers:arrayRemove(targetUid)});
       await updateDoc(doc(db,'players',targetUid),{clanId:''});
-      showToast(`✅ ${nick} виключено з клану`);
+      showToast(`✅ ${TBX(nick)} виключено з клану`);
     }
     closeClanMemberModal();
     setTimeout(()=>showTab('clan'),600);

@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#060a10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BT 8BIT — Адмін панель</title>
+<script>/* чужий текст не стає розміткою */ window.TBX=v=>typeof v==='number'||typeof v==='boolean'?v:String(v??'').replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'’','\\':'/'}[c]));window.TBU=v=>/^https?:\/\//i.test(v||'')?TBX(v):'#'</script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
@@ -350,7 +351,6 @@ select.admin-input{cursor:pointer;}
             <div class="form-group"><label class="form-label">⛽ Паливо</label><input class="admin-input" id="gr-fuel" type="number" placeholder="0" min="0"></div>
             <div class="form-group"><label class="form-label">🛢️ Нафта</label><input class="admin-input" id="gr-oil" type="number" placeholder="0" min="0"></div>
             <div class="form-group"><label class="form-label">🔩 Метал</label><input class="admin-input" id="gr-metal" type="number" placeholder="0" min="0"></div>
-            <div class="form-group"><label class="form-label">💎 Діаманти</label><input class="admin-input" id="gr-diamonds" type="number" placeholder="0" min="0"></div>
           </div>
           <div class="form-group" style="margin-bottom:16px"><label class="form-label">Причина</label><input class="admin-input" id="gr-reason" type="text" placeholder="Причина..." style="width:100%"></div>
           <button class="admin-btn" onclick="giveResources()" id="gr-btn" disabled>💰 Видати</button>
@@ -743,9 +743,9 @@ async function loadDashboard() {
       el.innerHTML = logS.docs.map(d=>{
         const l=d.data(), t=l.createdAt?.toDate?l.createdAt.toDate().toLocaleString('uk-UA'):'—';
         return `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:1px solid var(--border);font-size:12px">
-          <span style="color:${ac(l.action||'')}">●</span><span>${l.action||'—'}</span>
-          <span style="color:var(--text)">${l.adminNick||'—'}</span>
-          <span style="color:var(--dim)">→ ${l.targetNick||l.target||'—'}</span>
+          <span style="color:${TBX(ac(l.action||''))}">●</span><span>${TBX(l.action||'—')}</span>
+          <span style="color:var(--text)">${TBX(l.adminNick||'—')}</span>
+          <span style="color:var(--dim)">→ ${TBX(l.targetNick||l.target||'—')}</span>
           <span style="margin-left:auto;color:var(--dim);font-size:10px">${t}</span></div>`;
       }).join('');
     } catch(e) {}
@@ -774,7 +774,7 @@ window.loadPlayers = async function(searchQ='') {
     playersCache = [];
     snap.forEach(d => playersCache.push({id:d.id,...d.data()}));
     renderPlayers(playersCache);
-  } catch(e) { list.innerHTML=`<tr><td colspan="9" class="loading-row" style="color:#c07070">${e.message}</td></tr>`; }
+  } catch(e) { list.innerHTML=`<tr><td colspan="9" class="loading-row" style="color:#c07070">${TBX(e.message)}</td></tr>`; }
 };
 
 function renderPlayers(players) {
@@ -785,24 +785,24 @@ function renderPlayers(players) {
     const rc = p.role==='admin'?'#ffd700':p.role==='moderator'?'#a070cc':'var(--dim)';
     const cr = p.createdAt?.toDate?p.createdAt.toDate().toLocaleDateString('uk-UA'):'—';
     const quickBanBtn = isAdmin
-      ? `<button class="tbl-btn danger" title="${p.banned?'Розблокувати':'Заблокувати'}" onclick="event.stopPropagation();quickBan('${p.id}','${(p.nickname||'').replace(/'/g,"\\'")}',${!!p.banned})">${p.banned?'✅':'🚫'}</button>`
+      ? `<button class="tbl-btn danger" title="${p.banned?'Розблокувати':'Заблокувати'}" onclick="event.stopPropagation();quickBan('${TBX(p.id)}','${TBX(p.nickname||'')}',${TBX(!!p.banned)})">${p.banned?'✅':'🚫'}</button>`
       : '';
-    return `<tr onclick="openPlayer('${p.id}')" style="cursor:pointer">
-      <td><span class="player-nick">${p.nickname||'—'}</span></td>
-      <td style="font-size:10px;color:${rc}">${p.role||'user'}</td>
-      <td>LVL ${p.level||1}</td>
-      <td style="color:var(--gold)">${(p.rating||0).toLocaleString()}</td>
-      <td>${p.battles||0} · ${wr}%</td>
-      <td style="color:var(--gold)">${(p.gold||0).toLocaleString()}</td>
+    return `<tr onclick="openPlayer('${TBX(p.id)}')" style="cursor:pointer">
+      <td><span class="player-nick">${TBX(p.nickname||'—')}</span></td>
+      <td style="font-size:10px;color:${rc}">${TBX(p.role||'user')}</td>
+      <td>LVL ${TBX(p.level||1)}</td>
+      <td style="color:var(--gold)">${TBX((p.rating||0).toLocaleString())}</td>
+      <td>${TBX(p.battles||0)} · ${wr}%</td>
+      <td style="color:var(--gold)">${TBX((p.gold||0).toLocaleString())}</td>
       <td style="font-size:11px;color:var(--dim)">${cr}</td>
       <td><span style="font-size:11px;color:${p.banned?'#c07070':'#4aaa5a'}">${p.banned?'🚫':'✅'}</span></td>
-      <td style="display:flex;gap:4px"><button class="tbl-btn" onclick="event.stopPropagation();openPlayer('${p.id}')">✏️</button>${quickBanBtn}</td>
+      <td style="display:flex;gap:4px"><button class="tbl-btn" onclick="event.stopPropagation();openPlayer('${TBX(p.id)}')">✏️</button>${quickBanBtn}</td>
     </tr>`;
   }).join('');
 }
 
 window.quickBan = async function(uid, nick, isBanned) {
-  const reason = isBanned?'':(prompt(`Причина бану для ${nick}:`)||'Порушення');
+  const reason = isBanned?'':(prompt(`Причина бану для ${TBX(nick)}:`)||'Порушення');
   if (!isBanned && reason===null) return;
   try {
     await updateDoc(doc(db,'players',uid),{banned:!isBanned,banReason:reason});
@@ -881,21 +881,21 @@ window.loadForumMod = async function() {
       return`<div class="forum-post-row">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-            <span class="forum-post-badge" style="color:${c};border-color:${c}44">${CL[p.category]||'📝'} ${p.category||'—'}</span>
+            <span class="forum-post-badge" style="color:${c};border-color:${c}44">${TBX(CL[p.category]||'📝')} ${TBX(p.category||'—')}</span>
             ${p.pinned?'<span class="forum-post-badge" style="color:var(--gold);border-color:rgba(232,188,56,0.4)">📌</span>':''}
             ${p.locked?'<span class="forum-post-badge" style="color:var(--dim);border-color:var(--border)">🔒</span>':''}
           </div>
-          <div class="forum-post-title">${p.title||'—'}</div>
-          <div class="forum-post-meta">👤 ${p.authorNick||'—'} · ${date} · 💬 ${p.replyCount||0} · 👍 ${p.likes||0}</div>
+          <div class="forum-post-title">${TBX(p.title||'—')}</div>
+          <div class="forum-post-meta">👤 ${TBX(p.authorNick||'—')} · ${date} · 💬 ${TBX(p.replyCount||0)} · 👍 ${TBX(p.likes||0)}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-          <button class="tbl-btn" onclick="togglePin('${d.id}',${!!p.pinned})">${p.pinned?'📌 Зняти':'📌 Закріп'}</button>
-          <button class="tbl-btn" onclick="toggleLock('${d.id}',${!!p.locked})">${p.locked?'🔓 Відкрити':'🔒 Закрити'}</button>
-          <button class="tbl-btn danger" onclick="deleteForumPost('${d.id}')">🗑️</button>
+          <button class="tbl-btn" onclick="togglePin('${TBX(d.id)}',${TBX(!!p.pinned)})">${p.pinned?'📌 Зняти':'📌 Закріп'}</button>
+          <button class="tbl-btn" onclick="toggleLock('${TBX(d.id)}',${TBX(!!p.locked)})">${p.locked?'🔓 Відкрити':'🔒 Закрити'}</button>
+          <button class="tbl-btn danger" onclick="deleteForumPost('${TBX(d.id)}')">🗑️</button>
         </div>
       </div>`;
     }).join('');
-  } catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  } catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.togglePin=async function(id,v){try{await updateDoc(doc(db,'forum_posts',id),{pinned:!v});showToast(v?'Відкріплено':'📌 Закріплено');loadForumMod();}catch(e){showToast('Помилка: '+e.message,'error');}};
@@ -921,18 +921,18 @@ window.loadReports=async function(){
       const sc=t.status==='resolved'?'#4aaa5a':t.status==='inprogress'?'#8eb0cc':'#e8bc38';
       return`<div style="background:var(--card);border:1px solid var(--border);padding:16px;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:200px">
-          <div style="font-size:13px;color:#fff;margin-bottom:4px">${t.subject||'Скарга'}</div>
-          <div style="font-size:11px;color:var(--dim);margin-bottom:6px">Від: ${t.reporterNick||'—'} · На: <span style="color:#e88038">${t.reportedNick||'—'}</span> · ${date}</div>
-          <div style="font-size:12px;color:var(--dim);line-height:1.6">${(t.description||'').slice(0,120)}${(t.description||'').length>120?'...':''}</div>
+          <div style="font-size:13px;color:#fff;margin-bottom:4px">${TBX(t.subject||'Скарга')}</div>
+          <div style="font-size:11px;color:var(--dim);margin-bottom:6px">Від: ${TBX(t.reporterNick||'—')} · На: <span style="color:#e88038">${TBX(t.reportedNick||'—')}</span> · ${date}</div>
+          <div style="font-size:12px;color:var(--dim);line-height:1.6">${TBX((t.description||'').slice(0,120))}${(t.description||'').length>120?'...':''}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-          <span style="font-size:10px;color:${sc};border:1px solid ${sc}44;padding:4px 8px">${t.status||'—'}</span>
-          <button class="tbl-btn" onclick="openTicket('${d.id}')">Відкрити</button>
-          <button class="tbl-btn success" onclick="resolveReport('${d.id}')">✅ Вирішено</button>
+          <span style="font-size:10px;color:${sc};border:1px solid ${sc}44;padding:4px 8px">${TBX(t.status||'—')}</span>
+          <button class="tbl-btn" onclick="openTicket('${TBX(d.id)}')">Відкрити</button>
+          <button class="tbl-btn success" onclick="resolveReport('${TBX(d.id)}')">✅ Вирішено</button>
         </div>
       </div>`;
     }).join('')+'</div>';
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.resolveReport=async function(id){
@@ -961,15 +961,15 @@ window.loadTickets=async function(){
       const c=TC[t.type]||'#888',date=t.createdAt?.toDate?t.createdAt.toDate().toLocaleDateString('uk-UA'):'—';
       const prio=t.priority==='high'?'🔴':t.priority==='medium'?'🟡':'🟢';
       const sc=t.status==='resolved'?'#4aaa5a':t.status==='inprogress'?'#8eb0cc':t.status==='closed'?'#6a7a8a':'#e8bc38';
-      return`<tr><td style="font-family:var(--px);font-size:9px;color:var(--dim)">${t.ticketId||t.id.slice(0,8)}</td>
-        <td><span style="font-size:10px;color:${c}">${TL[t.type]||t.type}</span></td>
-        <td>${t.reporterNick||'—'}</td>
-        <td style="font-size:12px;max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${t.subject||'—'}</td>
+      return`<tr><td style="font-family:var(--px);font-size:9px;color:var(--dim)">${TBX(t.ticketId||t.id.slice(0,8))}</td>
+        <td><span style="font-size:10px;color:${c}">${TBX(TL[t.type]||t.type)}</span></td>
+        <td>${TBX(t.reporterNick||'—')}</td>
+        <td style="font-size:12px;max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${TBX(t.subject||'—')}</td>
         <td>${prio}</td><td style="font-size:11px;color:var(--dim)">${date}</td>
-        <td><span style="font-size:10px;color:${sc}">${t.status||'—'}</span></td>
-        <td><button class="tbl-btn" onclick="openTicket('${t.id}')">Відкрити</button></td></tr>`;
+        <td><span style="font-size:10px;color:${sc}">${TBX(t.status||'—')}</span></td>
+        <td><button class="tbl-btn" onclick="openTicket('${TBX(t.id)}')">Відкрити</button></td></tr>`;
     }).join('')+'</tbody></table>';
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.openTicket=async function(docId){
@@ -980,16 +980,16 @@ window.openTicket=async function(docId){
     document.getElementById('tm-id').textContent=t.ticketId||docId;
     document.getElementById('tm-body').innerHTML=`
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
-        <span style="font-size:11px;color:${c};border:1px solid ${c}44;padding:4px 10px">${TL[t.type]||t.type}</span>
+        <span style="font-size:11px;color:${c};border:1px solid ${c}44;padding:4px 10px">${TBX(TL[t.type]||t.type)}</span>
         <span style="font-size:11px;color:var(--dim)">📅 ${date}</span>
         <span style="font-size:11px;color:var(--dim)">${t.priority==='high'?'🔴 Критичний':t.priority==='medium'?'🟡 Середній':'🟢 Низький'}</span>
       </div>
-      <div style="font-size:16px;color:#fff;margin-bottom:8px">${t.subject||'—'}</div>
-      <div style="font-size:13px;color:var(--dim);margin-bottom:4px">Від: <span style="color:#fff">${t.reporterNick||'—'}</span>${t.reporterEmail?` · <a href="mailto:${t.reporterEmail}" style="color:var(--gold)">${t.reporterEmail}</a>`:''}${t.reportedNick?` · На: <span style="color:#e88038">${t.reportedNick}</span>`:''}</div>
-      <div style="margin:16px 0;padding:16px;background:var(--surf);border:1px solid var(--border);font-size:13px;line-height:1.8;white-space:pre-wrap">${t.description||'—'}</div>
-      ${t.screenshotUrl?`<div style="margin-bottom:16px"><img src="${t.screenshotUrl}" style="max-width:100%;border:1px solid var(--border)"><br><a href="${t.screenshotUrl}" target="_blank" style="font-size:11px;color:var(--gold)">→ Повний розмір</a></div>`:''}
-      ${t.adminReply?`<div style="margin-bottom:16px;padding:12px;background:rgba(74,170,90,0.08);border:1px solid rgba(74,170,90,0.3);font-size:13px"><span style="font-size:10px;color:#4aaa5a;font-family:var(--px)">ВІДПОВІДЬ АДМІНА</span><br><div style="margin-top:8px">${t.adminReply}</div></div>`:''}
-      <div style="margin-bottom:12px"><label style="font-size:11px;color:var(--dim);display:block;margin-bottom:6px">Відповідь гравцю</label><textarea id="tm-reply" style="width:100%;padding:10px;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:13px;resize:vertical;min-height:60px;outline:none" placeholder="Напиши відповідь...">${t.adminReply||''}</textarea></div>
+      <div style="font-size:16px;color:#fff;margin-bottom:8px">${TBX(t.subject||'—')}</div>
+      <div style="font-size:13px;color:var(--dim);margin-bottom:4px">Від: <span style="color:#fff">${TBX(t.reporterNick||'—')}</span>${t.reporterEmail?` · <a href="mailto:${TBX(t.reporterEmail)}" style="color:var(--gold)">${TBX(t.reporterEmail)}</a>`:''}${t.reportedNick?` · На: <span style="color:#e88038">${TBX(t.reportedNick)}</span>`:''}</div>
+      <div style="margin:16px 0;padding:16px;background:var(--surf);border:1px solid var(--border);font-size:13px;line-height:1.8;white-space:pre-wrap">${TBX(t.description||'—')}</div>
+      ${t.screenshotUrl?`<div style="margin-bottom:16px"><img src="${TBX(t.screenshotUrl)}" style="max-width:100%;border:1px solid var(--border)"><br><a href="${TBU(t.screenshotUrl)}" target="_blank" style="font-size:11px;color:var(--gold)">→ Повний розмір</a></div>`:''}
+      ${t.adminReply?`<div style="margin-bottom:16px;padding:12px;background:rgba(74,170,90,0.08);border:1px solid rgba(74,170,90,0.3);font-size:13px"><span style="font-size:10px;color:#4aaa5a;font-family:var(--px)">ВІДПОВІДЬ АДМІНА</span><br><div style="margin-top:8px">${TBX(t.adminReply)}</div></div>`:''}
+      <div style="margin-bottom:12px"><label style="font-size:11px;color:var(--dim);display:block;margin-bottom:6px">Відповідь гравцю</label><textarea id="tm-reply" style="width:100%;padding:10px;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:13px;resize:vertical;min-height:60px;outline:none" placeholder="Напиши відповідь...">${TBX(t.adminReply||'')}</textarea></div>
       <div style="margin-bottom:16px"><label style="font-size:11px;color:var(--dim);display:block;margin-bottom:6px">Статус</label>
         <select id="tm-status" class="admin-input" style="width:200px">
           <option value="open" ${t.status==='open'?'selected':''}>🟡 Відкрита</option>
@@ -1028,11 +1028,11 @@ window.loadBans=async function(){
     if(snap.empty){list.innerHTML='<tr><td colspan="4" class="loading-row" style="color:#4aaa5a">✅ Немає забанених</td></tr>';return;}
     list.innerHTML=snap.docs.map(d=>{
       const p=d.data(),date=p.bannedAt?.toDate?p.bannedAt.toDate().toLocaleDateString('uk-UA'):'—';
-      return`<tr><td><span class="player-nick">${p.nickname||'—'}</span><br><span style="font-size:10px;color:var(--dim)">${d.id.slice(0,12)}...</span></td>
-        <td style="color:#c07070">${p.banReason||'—'}</td><td style="font-size:11px;color:var(--dim)">${date}</td>
-        <td><button class="tbl-btn success" onclick="unbanPlayer('${d.id}','${(p.nickname||'').replace(/'/g,"\\'")}')">✅ Розблокувати</button></td></tr>`;
+      return`<tr><td><span class="player-nick">${TBX(p.nickname||'—')}</span><br><span style="font-size:10px;color:var(--dim)">${TBX(d.id.slice(0,12))}...</span></td>
+        <td style="color:#c07070">${TBX(p.banReason||'—')}</td><td style="font-size:11px;color:var(--dim)">${date}</td>
+        <td><button class="tbl-btn success" onclick="unbanPlayer('${TBX(d.id)}','${TBX(p.nickname||'')}')">✅ Розблокувати</button></td></tr>`;
     }).join('');
-  }catch(e){list.innerHTML=`<tr><td colspan="4" class="loading-row" style="color:#c07070">${e.message}</td></tr>`;}
+  }catch(e){list.innerHTML=`<tr><td colspan="4" class="loading-row" style="color:#c07070">${TBX(e.message)}</td></tr>`;}
 };
 
 window.unbanPlayer=async function(uid,nick){
@@ -1071,9 +1071,9 @@ async function loadAnnHistory(){
     el.innerHTML=snap.docs.map(d=>{
       const a=d.data(),date=a.createdAt?.toDate?a.createdAt.toDate().toLocaleDateString('uk-UA'):'—';
       return`<div style="background:var(--card);border:1px solid var(--border);padding:14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px">
-        <span style="font-size:20px">${ic[a.type]||'📢'}</span>
-        <div style="flex:1"><div style="font-size:13px;color:#fff;margin-bottom:4px">${a.title||'—'}</div><div style="font-size:11px;color:var(--dim)">${date} · ${a.authorNick||'—'} · ${a.target||'all'}</div></div>
-        <button class="tbl-btn danger" onclick="deleteAnn('${d.id}')">🗑️</button></div>`;
+        <span style="font-size:20px">${TBX(ic[a.type]||'📢')}</span>
+        <div style="flex:1"><div style="font-size:13px;color:#fff;margin-bottom:4px">${TBX(a.title||'—')}</div><div style="font-size:11px;color:var(--dim)">${date} · ${TBX(a.authorNick||'—')} · ${TBX(a.target||'all')}</div></div>
+        <button class="tbl-btn danger" onclick="deleteAnn('${TBX(d.id)}')">🗑️</button></div>`;
     }).join('');
   }catch(e){}
 }
@@ -1096,12 +1096,12 @@ window.loadAnalytics=async function(){
     const chartEl=document.getElementById('visits-chart');
     const labelsEl=document.getElementById('visits-labels');
     if(chartEl) chartEl.innerHTML=vals.map((v,i)=>`<div class="mini-bar" title="${days7[i]}: ${v}" style="height:${Math.round(v/mx*56)+4}px;flex:1"></div>`).join('');
-    if(labelsEl) labelsEl.innerHTML=days7.map(d=>`<div style="flex:1;font-size:9px;color:var(--dim);text-align:center">${d.slice(5)}</div>`).join('');
+    if(labelsEl) labelsEl.innerHTML=days7.map(d=>`<div style="flex:1;font-size:9px;color:var(--dim);text-align:center">${TBX(d.slice(5))}</div>`).join('');
 
     try{const tp=await getDocs(query(collection(db,'players'),orderBy('rating','desc'),limit(5)));
-      document.getElementById('an-top-players').innerHTML=tp.docs.map((d,i)=>{const p=d.data();return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.3);font-size:12px"><span style="color:${i===0?'var(--gold)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text)'}">${['🥇','🥈','🥉','4.','5.'][i]} ${p.nickname||'—'}</span><span style="color:var(--gold);font-family:var(--px);font-size:10px">${(p.rating||0).toLocaleString()}</span></div>`;}).join('');}catch(e){}
+      document.getElementById('an-top-players').innerHTML=tp.docs.map((d,i)=>{const p=d.data();return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.3);font-size:12px"><span style="color:${i===0?'var(--gold)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text)'}">${['🥇','🥈','🥉','4.','5.'][i]} ${TBX(p.nickname||'—')}</span><span style="color:var(--gold);font-family:var(--px);font-size:10px">${TBX((p.rating||0).toLocaleString())}</span></div>`;}).join('');}catch(e){}
     try{const tc=await getDocs(query(collection(db,'clans'),orderBy('rating','desc'),limit(5)));
-      document.getElementById('an-top-clans').innerHTML=tc.docs.map((d,i)=>{const c=d.data();return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.3);font-size:12px"><span>[${c.tag||'??'}] ${c.name||'—'}</span><span style="color:var(--gold);font-family:var(--px);font-size:10px">★ ${(c.rating||0).toLocaleString()}</span></div>`;}).join('');}catch(e){}
+      document.getElementById('an-top-clans').innerHTML=tc.docs.map((d,i)=>{const c=d.data();return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.3);font-size:12px"><span>[${c.tag||'??'}] ${TBX(c.name||'—')}</span><span style="color:var(--gold);font-family:var(--px);font-size:10px">★ ${TBX((c.rating||0).toLocaleString())}</span></div>`;}).join('');}catch(e){}
 
     const fS=await getDocs(collection(db,'forum_posts'));
     setText('an-forum',fS.size.toLocaleString());
@@ -1124,16 +1124,16 @@ window.loadTournamentsAdmin=async function(){
       const t=d.data();
       return`<div style="background:var(--card);border:1px solid var(--border);padding:16px;margin-bottom:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:200px">
-          <div style="font-size:14px;color:#fff;margin-bottom:4px">${t.name||'—'}</div>
-          <div style="font-size:11px;color:var(--dim)">${t.date||'—'} · ${t.format||'—'} · 🏆 ${(t.prize||0).toLocaleString()} ⭐</div>
+          <div style="font-size:14px;color:#fff;margin-bottom:4px">${TBX(t.name||'—')}</div>
+          <div style="font-size:11px;color:var(--dim)">${TBX(t.date||'—')} · ${TBX(t.format||'—')} · 🏆 ${TBX((t.prize||0).toLocaleString())} ⭐</div>
         </div>
-        <span style="font-size:10px;color:${SC[t.status]||'var(--dim)'};border:1px solid ${SC[t.status]||'var(--border)'}44;padding:4px 8px">${S[t.status]||t.status}</span>
+        <span style="font-size:10px;color:${TBX(SC[t.status]||'var(--dim)')};border:1px solid ${TBX(SC[t.status]||'var(--border)')}44;padding:4px 8px">${TBX(S[t.status]||t.status)}</span>
         <div style="display:flex;gap:6px">
-          <button class="tbl-btn" onclick="openTournamentEditor('${d.id}')">✏️ Редагувати</button>
-          <button class="tbl-btn danger" onclick="deleteTournament('${d.id}')">🗑️</button>
+          <button class="tbl-btn" onclick="openTournamentEditor('${TBX(d.id)}')">✏️ Редагувати</button>
+          <button class="tbl-btn danger" onclick="deleteTournament('${TBX(d.id)}')">🗑️</button>
         </div></div>`;
     }).join('');
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.openTournamentEditor=function(id){
@@ -1173,12 +1173,12 @@ window.loadPromocodes=async function(){
     list.innerHTML=snap.docs.map(d=>{
       const p=d.data(),exp=p.expiresAt?.toDate?p.expiresAt.toDate().toLocaleDateString('uk-UA'):'—';
       const reward=Object.entries(p.reward||{}).map(([k,v])=>`${v} ${k}`).join(', ');
-      return`<tr><td><span class="promo-code">${d.id}</span></td><td style="color:var(--gold)">${reward}</td>
-        <td>${(p.usedBy||[]).length} / ${p.maxUses||'∞'}</td><td style="font-size:11px;color:var(--dim)">${exp}</td>
+      return`<tr><td><span class="promo-code">${TBX(d.id)}</span></td><td style="color:var(--gold)">${reward}</td>
+        <td>${(p.usedBy||[]).length} / ${TBX(p.maxUses||'∞')}</td><td style="font-size:11px;color:var(--dim)">${exp}</td>
         <td><span style="color:${p.active?'#4aaa5a':'#c07070'}">${p.active?'✅':'❌'}</span></td>
-        <td style="display:flex;gap:6px"><button class="tbl-btn" onclick="togglePromo('${d.id}',${p.active})">${p.active?'Вимк':'Увімк'}</button><button class="tbl-btn danger" onclick="deletePromo('${d.id}')">🗑️</button></td></tr>`;
+        <td style="display:flex;gap:6px"><button class="tbl-btn" onclick="togglePromo('${TBX(d.id)}',${TBX(p.active)})">${p.active?'Вимк':'Увімк'}</button><button class="tbl-btn danger" onclick="deletePromo('${TBX(d.id)}')">🗑️</button></td></tr>`;
     }).join('');
-  }catch(e){list.innerHTML=`<tr><td colspan="6" class="loading-row" style="color:#c07070">${e.message}</td></tr>`;}
+  }catch(e){list.innerHTML=`<tr><td colspan="6" class="loading-row" style="color:#c07070">${TBX(e.message)}</td></tr>`;}
 };
 
 window.createPromo=async function(){
@@ -1207,9 +1207,9 @@ window.loadNews=async function(){
     const snap=await getDocs(query(collection(db,'news'),orderBy('createdAt','desc'),limit(20)));
     if(snap.empty){list.innerHTML='<div class="loading-row">Новин немає</div>';return;}
     list.innerHTML=snap.docs.map(d=>{const n=d.data(),date=n.createdAt?.toDate?n.createdAt.toDate().toLocaleDateString('uk-UA'):'—';
-      return`<div class="news-admin-row"><div><div class="news-admin-title">${n.title||'—'}</div><div style="font-size:11px;color:var(--dim)">${date} · ${n.tag||'—'} · ${n.authorNick||'Адмін'}</div></div><button class="tbl-btn danger" onclick="deleteNews('${d.id}')">Видалити</button></div>`;
+      return`<div class="news-admin-row"><div><div class="news-admin-title">${TBX(n.title||'—')}</div><div style="font-size:11px;color:var(--dim)">${date} · ${TBX(n.tag||'—')} · ${TBX(n.authorNick||'Адмін')}</div></div><button class="tbl-btn danger" onclick="deleteNews('${TBX(d.id)}')">Видалити</button></div>`;
     }).join('');
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 window.createNews=async function(){
   const title=document.getElementById('news-title').value.trim(),text=document.getElementById('news-text').value.trim();
@@ -1242,18 +1242,18 @@ window.searchForGive=async function(prefix){
 
 window.giveResources=async function(){
   const uid=giveTargetUID['gr'];if(!uid){showToast('Знайди гравця','error');return;}
-  const g=parseInt(document.getElementById('gr-gold').value)||0,c=parseInt(document.getElementById('gr-coins').value)||0,f=parseInt(document.getElementById('gr-fuel').value)||0,o=parseInt(document.getElementById('gr-oil').value)||0,m=parseInt(document.getElementById('gr-metal').value)||0,d=parseInt(document.getElementById('gr-diamonds').value)||0;
+  const g=parseInt(document.getElementById('gr-gold').value)||0,c=parseInt(document.getElementById('gr-coins').value)||0,f=parseInt(document.getElementById('gr-fuel').value)||0,o=parseInt(document.getElementById('gr-oil').value)||0,m=parseInt(document.getElementById('gr-metal').value)||0;
   const reason=document.getElementById('gr-reason').value.trim()||'Видача адміном';
   if(!g&&!c&&!f&&!o&&!m&&!d){showToast('Вкажи ресурс','error');return;}
   const btn=document.getElementById('gr-btn');btn.disabled=true;btn.textContent='...';
   try{
-    const upd={};if(g)upd.gold=increment(g);if(c)upd.coins=increment(c);if(f)upd.fuel=increment(f);if(o)upd.oil=increment(o);if(m)upd.metal=increment(m);if(d)upd.diamonds=increment(d);
+    const upd={};if(g)upd.gold=increment(g);if(c)upd.coins=increment(c);if(f)upd.fuel=increment(f);if(o)upd.oil=increment(o);if(m)upd.metal=increment(m);
     await updateDoc(doc(db,'players',uid),upd);
     const nick=document.getElementById('gr-nick').textContent;
     const res=[g?`+${g}⭐`:'',c?`+${c}🪙`:'',f?`+${f}⛽`:'',o?`+${o}🛢`:'',m?`+${m}🔩`:'',d?`+${d}💎`:''].filter(Boolean).join(' ');
     await addDoc(collection(db,'moderation_log'),{action:'give_resources',adminNick:currentAdmin?.nickname||'Адмін',target:uid,targetNick:nick,details:res,reason,createdAt:new Date()});
     showToast('✅ '+nick+': '+res,'success');
-    ['gr-gold','gr-coins','gr-fuel','gr-oil','gr-metal','gr-diamonds'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['gr-gold','gr-coins','gr-fuel','gr-oil','gr-metal'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
     const fresh=await getDoc(doc(db,'players',uid));if(fresh.exists()){const fd=fresh.data();setText('gr-cur-gold',(fd.gold||0).toLocaleString());setText('gr-cur-coins',(fd.coins||0).toLocaleString());setText('gr-cur-oil',(fd.oil||0).toLocaleString());}
   }catch(e){showToast('Помилка: '+e.message,'error');}
   finally{btn.disabled=false;btn.textContent='💰 Видати';}
@@ -1297,15 +1297,15 @@ window.loadTanksDB=async function(){
     if(snap.empty){list.innerHTML='<div class="loading-row">База порожня</div>';return;}
     list.innerHTML=`<table><thead><tr><th>Emoji</th><th>Назва</th><th>Фракція</th><th>Клас</th><th>Тір</th><th>Статус</th><th>Дії</th></tr></thead><tbody>`+
     snap.docs.map(d=>{const t=d.data();return`<tr>
-      <td style="font-size:20px;text-align:center">${t.emoji||'🚀'}</td>
-      <td><strong>${t.name||'—'}</strong><br><span style="font-size:10px;color:var(--dim)">${t.nation||''}</span></td>
-      <td style="font-size:12px">${FL[t.faction]||t.faction||'—'}</td>
-      <td style="font-size:12px">${CL[t.tankClass]||t.tankClass||'—'}</td>
-      <td style="font-family:var(--px);font-size:11px;color:var(--gold)">${t.tier||'—'}</td>
+      <td style="font-size:20px;text-align:center">${TBX(t.emoji||'🚀')}</td>
+      <td><strong>${TBX(t.name||'—')}</strong><br><span style="font-size:10px;color:var(--dim)">${TBX(t.nation||'')}</span></td>
+      <td style="font-size:12px">${TBX(FL[t.faction]||t.faction||'—')}</td>
+      <td style="font-size:12px">${TBX(CL[t.tankClass]||t.tankClass||'—')}</td>
+      <td style="font-family:var(--px);font-size:11px;color:var(--gold)">${TBX(t.tier||'—')}</td>
       <td>${t.comingSoon?'<span style="color:var(--gold);font-size:11px">⏳</span>':'<span style="color:#4aaa5a;font-size:11px">✅</span>'}</td>
-      <td style="display:flex;gap:6px"><button class="tbl-btn" onclick="openTankEditor('${d.id}')">✏️</button><button class="tbl-btn danger" onclick="deleteTank('${d.id}','${(t.name||'').replace(/'/g,"\\'")}')">🗑️</button></td></tr>`;
+      <td style="display:flex;gap:6px"><button class="tbl-btn" onclick="openTankEditor('${TBX(d.id)}')">✏️</button><button class="tbl-btn danger" onclick="deleteTank('${TBX(d.id)}','${TBX(t.name||'')}')">🗑️</button></td></tr>`;
     }).join('')+'</tbody></table>';
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.openTankEditor=async function(tankId){
@@ -1398,10 +1398,10 @@ window.loadStreamers=async function(){
     if(snap.empty){list.innerHTML='<div class="loading-row">Нічого немає</div>';return;}
     list.innerHTML=`<table><thead><tr><th>Нік</th><th>Аудиторія</th><th>Соцмережі</th><th>Дата</th><th>Статус</th><th>Дія</th></tr></thead><tbody>`+
     snap.docs.map(d=>{const s=d.data(),date=s.createdAt?.toDate?s.createdAt.toDate().toLocaleDateString('uk-UA'):'—',color=TIER_COLORS[s.status]||'#888';
-      const socials=[s.youtube?`<a href="${s.youtube}" target="_blank" style="color:var(--gold)">YT</a>`:'',s.tiktok?`<a href="${s.tiktok}" target="_blank" style="color:var(--gold)">TK</a>`:'',s.telegram?`<a href="${s.telegram}" target="_blank" style="color:var(--gold)">TG</a>`:''].filter(Boolean).join(' · ');
-      return`<tr><td>${s.nickname||'—'}</td><td style="font-size:12px;color:var(--dim)">${s.audience||'—'}</td><td style="font-size:12px">${socials||'—'}</td><td style="font-size:11px;color:var(--dim)">${date}</td><td><span style="font-size:10px;color:${color}">${TIER_LABELS[s.status]||s.status}</span></td><td><button class="tbl-btn" onclick="openStreamerModal('${d.id}','${s.uid||''}')">Відкрити</button></td></tr>`;
+      const socials=[s.youtube?`<a href="${TBU(s.youtube)}" target="_blank" style="color:var(--gold)">YT</a>`:'',s.tiktok?`<a href="${TBU(s.tiktok)}" target="_blank" style="color:var(--gold)">TK</a>`:'',s.telegram?`<a href="${TBU(s.telegram)}" target="_blank" style="color:var(--gold)">TG</a>`:''].filter(Boolean).join(' · ');
+      return`<tr><td>${TBX(s.nickname||'—')}</td><td style="font-size:12px;color:var(--dim)">${TBX(s.audience||'—')}</td><td style="font-size:12px">${socials||'—'}</td><td style="font-size:11px;color:var(--dim)">${date}</td><td><span style="font-size:10px;color:${color}">${TBX(TIER_LABELS[s.status]||s.status)}</span></td><td><button class="tbl-btn" onclick="openStreamerModal('${TBX(d.id)}','${TBX(s.uid||'')}')">Відкрити</button></td></tr>`;
     }).join('')+'</tbody></table>';
-  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${e.message}</div>`;}
+  }catch(e){list.innerHTML=`<div class="loading-row" style="color:#c07070">${TBX(e.message)}</div>`;}
 };
 
 window.openStreamerModal=async function(docId,uid){
@@ -1410,12 +1410,12 @@ window.openStreamerModal=async function(docId,uid){
     document.getElementById('sm-nick').textContent=s.nickname||'—';
     document.getElementById('sm-body').innerHTML=`
       <div style="margin-bottom:16px">
-        <div style="font-size:12px;color:var(--dim);margin-bottom:4px">Аудиторія: ${s.audience||'—'}</div>
-        ${s.youtube?`<div style="font-size:12px;margin-bottom:4px">📺 <a href="${s.youtube}" target="_blank" style="color:var(--gold)">${s.youtube}</a></div>`:''}
-        ${s.tiktok?`<div style="font-size:12px;margin-bottom:4px">📱 <a href="${s.tiktok}" target="_blank" style="color:var(--gold)">${s.tiktok}</a></div>`:''}
-        ${s.telegram?`<div style="font-size:12px;margin-bottom:4px">✈️ <a href="${s.telegram}" target="_blank" style="color:var(--gold)">${s.telegram}</a></div>`:''}
+        <div style="font-size:12px;color:var(--dim);margin-bottom:4px">Аудиторія: ${TBX(s.audience||'—')}</div>
+        ${s.youtube?`<div style="font-size:12px;margin-bottom:4px">📺 <a href="${TBU(s.youtube)}" target="_blank" style="color:var(--gold)">${TBX(s.youtube)}</a></div>`:''}
+        ${s.tiktok?`<div style="font-size:12px;margin-bottom:4px">📱 <a href="${TBU(s.tiktok)}" target="_blank" style="color:var(--gold)">${TBX(s.tiktok)}</a></div>`:''}
+        ${s.telegram?`<div style="font-size:12px;margin-bottom:4px">✈️ <a href="${TBU(s.telegram)}" target="_blank" style="color:var(--gold)">${TBX(s.telegram)}</a></div>`:''}
       </div>
-      <div style="background:var(--surf);border:1px solid var(--border);padding:14px;margin-bottom:20px;font-size:13px;line-height:1.7">${s.about||'—'}</div>
+      <div style="background:var(--surf);border:1px solid var(--border);padding:14px;margin-bottom:20px;font-size:13px;line-height:1.7">${TBX(s.about||'—')}</div>
       <div style="margin-bottom:16px"><label style="font-size:11px;color:var(--dim);display:block;margin-bottom:6px">Рівень партнера</label>
         <select id="sm-tier" class="admin-input" style="width:200px">
           <option value="pending" ${s.status==='pending'?'selected':''}>⏳ Заявка</option>
@@ -1455,7 +1455,7 @@ window.loadLogs=async function(){
     const ac=a=>a.includes('ban')?'#c07070':a.includes('give')?'#4aaa5a':a.includes('forum')?'#a070cc':'var(--gold)';
     list.innerHTML='<table><thead><tr><th>Час</th><th>Адмін</th><th>Дія</th><th>Ціль</th><th>Деталі</th></tr></thead><tbody>'+
     snap.docs.map(d=>{const l=d.data(),t=l.createdAt?.toDate?l.createdAt.toDate().toLocaleString('uk-UA'):'—';
-      return`<tr><td style="font-size:11px;color:var(--dim)">${t}</td><td style="font-size:12px">${l.adminNick||'—'}</td><td style="color:${ac(l.action||'')};font-size:11px">${l.action||'—'}</td><td style="font-size:12px">${l.targetNick||l.target||'—'}</td><td style="font-size:11px;color:var(--dim)">${l.details||l.reason||'—'}</td></tr>`;
+      return`<tr><td style="font-size:11px;color:var(--dim)">${t}</td><td style="font-size:12px">${TBX(l.adminNick||'—')}</td><td style="color:${TBX(ac(l.action||''))};font-size:11px">${TBX(l.action||'—')}</td><td style="font-size:12px">${TBX(l.targetNick||l.target||'—')}</td><td style="font-size:11px;color:var(--dim)">${TBX(l.details||l.reason||'—')}</td></tr>`;
     }).join('')+'</tbody></table>';
   }catch(e){list.innerHTML='<div class="loading-row" style="color:#c07070">'+e.message+'</div>';}
 };

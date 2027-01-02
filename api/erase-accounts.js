@@ -175,7 +175,7 @@ async function erase(db, player, shared) {
   await each(shared.codes, c => db.remove(`${c.name}/users/${uid}`));
   await each(await db.find(ROOT, 'press_codes', 'usedBy', me), d => db.edit(d.name, { usedNick: str('') }));
 
-  for (const c of ['inventory', 'mail', 'achievements', 'squads', 'online_sessions']) await db.removeTree(at(`${c}/${uid}`));
+  for (const c of ['inventory', 'mail', 'achievements', 'squads', 'online_sessions', 'ledgers', 'chat_rate']) await db.removeTree(at(`${c}/${uid}`));
 
   // вхід, а профіль останнім: якщо щось обірветься раніше, завтра почнемо з того ж акаунта
   await db.call(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:delete`, 'POST', { localId: uid }, [404])
