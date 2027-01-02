@@ -182,14 +182,15 @@
   }
   // Картка іншого гравця
   window.openPlayer=async uid=>{
-    const el=document.getElementById('search-results');
+    const el=document.getElementById('player-card');
+    el.hidden=false; el.innerHTML='<div class="search-loading">…</div>'; el.scrollIntoView({behavior:'smooth',block:'nearest'});
     try{
       const s=await getDoc(doc(db,'players',uid)); const p=s.data(); if(!p) return;
       const n=Math.max(1,p.battles||0);
-      el.innerHTML=`<div class="pl-head"><h2>${TB.esc(p.nickname||'?')}</h2><button class="search-btn" id="pl-cmp">Порівняти зі мною</button></div>
+      el.innerHTML=`<div class="pl-head"><h2>${TB.esc(p.nickname||'?')}</h2><span><button class="search-btn" id="pl-cmp">Порівняти зі мною</button> <button class="search-btn" id="pl-close">Закрити</button></span></div>
         <p>Рейтинг ${TBX((p.rating||0).toLocaleString('uk-UA'))}, боїв ${TBX((p.battles||0).toLocaleString('uk-UA'))}, перемог ${Math.round(100*(p.wins||0)/n)}%, урон за бій ${Math.round((p.totalDamage||0)/n).toLocaleString('uk-UA')}</p>
         <div class="kkd-box" id="pl-kkd"></div><h2 class="part">Активність</h2><div id="pl-heat"></div><h2 class="part">Останні бої</h2><div id="pl-feed"></div>`;
-      document.getElementById('pl-cmp').onclick=()=>comparePlayer(uid);
+      document.getElementById('pl-cmp').onclick=()=>comparePlayer(uid); document.getElementById('pl-close').onclick=()=>{el.hidden=true;el.innerHTML='';};
       await loadBattles(uid,p,{kkd:'pl-kkd',heat:'pl-heat',feed:'pl-feed'});
     }catch(e){ showToast('Не вдалося відкрити гравця. Спробуй ще раз.','error'); }
   };
@@ -396,43 +397,120 @@
     finally{ btn.disabled=false; btn.textContent='Активувати'; }
   };
 
-  window.searchPlayer=async()=>{
-    const q=document.getElementById('search-input').value.trim();
-    if(q.length<2){showToast('Мінімум 2 символи!','error');return;}
-    const btn=document.getElementById('search-btn');
-    btn.disabled=true;
-    const resultsEl=document.getElementById('search-results');
-    resultsEl.innerHTML='<div class="search-loading">Пошук...</div>';
+  // ---------- Гравці: пошук, друзі, соклани, порівняння двох будь-яких ----------
+  const L=(uk,en)=>localStorage.getItem('bt8bit_lang')==='en'?en:uk;
+  const known=new Map();                         // uid -> дані гравця, щоб не читати двічі
+  const pick=[null,null];                        // кого порівнюємо
+  const el=id=>document.getElementById(id);
+  const num=v=>(Number(v)||0).toLocaleString('uk-UA');
+  async function playerOf(uid,fresh){
+    if(known.has(uid)&&!fresh) return known.get(uid);
+    const d=await getDoc(doc(db,'players',uid));
+    if(!d.exists()) return null;
+    known.set(uid,d.data());
+    return known.get(uid);
+  }
+  function playerRow(uid,p){
+    const n=Number(p.battles)||0, wr=n?Math.round(100*(Number(p.wins)||0)/n):0, avg=n?Math.round((Number(p.totalDamage)||0)/n):0;
+    const mine=uid===_currentUser?.uid, on=pick.includes(uid);
+    return `<div class="pr-row" data-uid="${TBX(uid)}">
+      <button class="pr-open" data-act="open">
+        <span class="sr-avatar">${TB.esc((p.nickname||'?')[0].toUpperCase())}</span>
+        <span class="sr-info"><span class="sr-nick">${TB.esc(p.nickname||'?')}${mine?' <em>'+L('це ти','you')+'</em>':''}</span>
+        <span class="sr-meta">${L('рівень','level')} ${num(p.level||1)}, ${L('боїв','battles')} ${num(n)}</span></span>
+        <span class="pr-num"><b>${num(p.rating)}</b>${L('рейтинг','rating')}</span><span class="pr-num"><b>${wr}%</b>${L('перемог','wins')}</span><span class="pr-num"><b>${num(avg)}</b>${L('урон за бій','damage per battle')}</span>
+      </button>
+      <button class="pr-cmp${on?' on':''}" data-act="cmp" aria-pressed="${on}">${on?L('Вибрано','Picked'):L('Порівняти','Compare')}</button>
+    </div>`;
+  }
+  const lists={};                                // id блока -> uid гравців у ньому
+  function drawList(id,uids,empty){
+    lists[id]={uids,empty};
+    const rows=uids.filter(u=>known.has(u));
+    el(id).innerHTML=rows.length?rows.map(u=>playerRow(u,known.get(u))).join(''):`<div class="search-empty">${empty}</div>`;
+  }
+  function redraw(){ for(const id in lists) drawList(id,lists[id].uids,lists[id].empty); drawPick(); }
+  function drawPick(){
+    for(const box of document.querySelectorAll('.pick-box')){
+      box.innerHTML=[0,1].map(i=>{
+        const p=pick[i]&&known.get(pick[i]);
+        return p?`<button class="pick-slot full" data-slot="${i}" title="${L('Прибрати','Remove')}">${TB.esc(p.nickname||'?')}<i aria-hidden="true">×</i></button>`
+          :`<span class="pick-slot">${i?L('другий гравець','second player'):L('перший гравець','first player')}</span>`;
+      }).join(`<span class="pick-vs">${L('проти','vs')}</span>`)+`<button class="pick-go" ${pick[0]&&pick[1]?'':'disabled'}>${L('Порівняти','Compare')}</button>`;
+    }
+  }
+  function toggle(uid){
+    const at=pick.indexOf(uid);
+    if(at>=0) pick[at]=null;
+    else if(!pick[0]&&!pick[1]&&uid!==_currentUser?.uid&&known.has(_currentUser?.uid)){ pick[0]=_currentUser.uid; pick[1]=uid; }      // найчастіше порівнюють із собою
+    else if(!pick[0]) pick[0]=uid;
+    else pick[1]=uid;
+    redraw();
+  }
+  async function showCompare(){
     try{
-      const qSnap=await getDocs(query(collection(db,'players'),where('nickname','>=',q),where('nickname','<=',q+'\uf8ff'),orderBy('nickname'),limit(10)));
-      if(qSnap.empty){resultsEl.innerHTML='<div class="search-empty">Гравців не знайдено</div>';return;}
-      let html='';
-      qSnap.forEach(d=>{
-        const p=d.data();
-        const wr=p.battles>0?Math.round(p.wins/p.battles*100):0;
-        const dmgK=p.totalDamage?Math.round(p.totalDamage/1000)+'K':'—';
-        const ll=getLegendLevel(p.totalDamage||0);
-        const uid=d.id;
-        html+=`<div class="search-result-row" tabindex="0" onclick="openPlayer('${uid}')">
-          <div class="sr-avatar">${TB.esc((p.nickname||'?')[0].toUpperCase())}</div>
-          <div class="sr-info"><div class="sr-nick">${TB.esc(p.nickname||'—')}</div><div class="sr-meta">LVL ${TBX(p.level||1)} · ${TBX(p.battles||0)} боїв · ${wr}% WR</div></div>
-          <div class="sr-stats"><div class="sr-dmg">🔥 ${dmgK}</div><div class="sr-legend">⚡ Легенда ${ll.level}</div></div>
-          <div class="sr-compare">Відкрити</div>
-        </div>`;
-      });
-      resultsEl.innerHTML=html;
-    }catch(e){ resultsEl.innerHTML='<div class="search-empty">Помилка: '+e.message+'</div>'; }
-    finally{ btn.disabled=false; }
+      const [a,b]=await Promise.all(pick.map(u=>playerOf(u,true)));
+      if(!a||!b){ showToast(L('Гравця вже немає в базі','This player no longer exists'),'error'); return; }
+      showTab('compare'); drawPick(); buildCompare(a,b);
+      el('tab-compare').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){ showToast(L('Не вдалося порівняти. Спробуй ще раз.','Could not compare. Try again.'),'error'); }
+  }
+  window.comparePlayer=async uid=>{
+    if(!_currentUser){showToast('Потрібно увійти!','error');return;}
+    pick[0]=_currentUser.uid; pick[1]=uid;
+    await showCompare(); redraw();
+  };
+  document.addEventListener('click',e=>{
+    const act=e.target.closest('[data-act]'), slot=e.target.closest('[data-slot]');
+    if(act){ const uid=act.closest('[data-uid]').dataset.uid; act.dataset.act==='cmp'?toggle(uid):openPlayer(uid); }
+    else if(slot){ pick[+slot.dataset.slot]=null; redraw(); }
+    else if(e.target.closest('.pick-go')) showCompare();
+  });
+
+  // Пошук від другої літери, великі й малі літери не важливі
+  let typing=0, asked=0;
+  window.typePlayer=()=>{ clearTimeout(typing); typing=setTimeout(()=>{ if(el('search-input').value.trim().length>=2) searchPlayer(); else { asked++; el('search-results').innerHTML=''; delete lists['search-results']; } },450); };
+  window.searchPlayer=async()=>{
+    clearTimeout(typing);
+    const q=el('search-input').value.trim();
+    if(q.length<2){showToast(L('Введи хоча б 2 символи','Type at least 2 characters'),'error');return;}
+    const mine=++asked, out=el('search-results');
+    if(!lists['search-results']) out.innerHTML=`<div class="search-loading">${L('Шукаю…','Searching…')}</div>`;
+    try{
+      const forms=[...new Set([q,q.toLowerCase(),q.toUpperCase(),q[0].toUpperCase()+q.slice(1).toLowerCase()])];
+      const got=await Promise.all(forms.map(f=>getDocs(query(collection(db,'players'),where('nickname','>=',f),where('nickname','<=',f+'\uf8ff'),orderBy('nickname'),limit(10)))));
+      if(mine!==asked) return;                   // уже набрали щось інше
+      const found=new Set();
+      got.forEach(r=>r.forEach(d=>{ known.set(d.id,d.data()); found.add(d.id); }));
+      drawList('search-results',[...found].sort((a,b)=>(Number(known.get(b).rating)||0)-(Number(known.get(a).rating)||0)).slice(0,20),L('Нікого не знайдено. Перевір початок ніка.','No players found. Check how the nickname starts.'));
+    }catch(e){ if(mine===asked) out.innerHTML=`<div class="search-empty">${L('Пошук не вдався. Спробуй ще раз.','Search failed. Try again.')}</div>`; }
   };
 
-  window.comparePlayer=async(uid2,nick2)=>{
-    if(!_currentUser){showToast('Потрібно увійти!','error');return;}
-    const [s1,s2]=await Promise.all([getDoc(doc(db,'players',_currentUser.uid)),getDoc(doc(db,'players',uid2))]);
-    const p1=s1.data()||{}; const p2=s2.data()||{};
-    showTab('compare');
-    buildCompare(p1,p2);
+  // Друзі й соклани: читаємо один раз, коли відкрили вкладку
+  let circle=false;
+  window.loadCircle=async()=>{
+    drawPick();
+    if(circle||!_currentUser) return;
+    circle=true;
+    const me=_currentUser.uid, wait=`<div class="search-loading">${L('Завантажую…','Loading…')}</div>`;
+    el('my-friends').innerHTML=el('my-clan').innerHTML=wait;
+    async function fill(id,count,load,empty){
+      try{
+        const uids=(await load()).filter(u=>typeof u==='string'&&u).slice(0,60);
+        await Promise.allSettled(uids.map(u=>playerOf(u)));
+        uids.sort((a,b)=>(Number(known.get(b)?.rating)||0)-(Number(known.get(a)?.rating)||0));
+        drawList(id,uids,empty);
+        el(count).textContent=uids.filter(u=>known.has(u)).length||'';
+      }catch(e){ circle=false; el(id).innerHTML=`<div class="search-empty">${L('Не вдалося завантажити. Відкрий вкладку ще раз.','Could not load. Open this tab again.')}</div>`; }
+    }
+    const self=await playerOf(me,true).catch(()=>null);
+    await Promise.all([
+      fill('my-friends','friends-count',async()=>(await getDocs(query(collection(db,'players',me,'friends'),limit(60)))).docs.map(d=>d.id),L('Друзів поки немає. Додай їх у грі: «Друзі», потім «Знайти».','No friends yet. Add them in the game: Friends, then Find.')),
+      fill('my-clan','clan-count',async()=>{ if(!self?.clanId) return []; const c=await getDoc(doc(db,'clans',self.clanId)); return c.exists()?(c.data().members||[]).filter(u=>u!==me):[]; },self?.clanId?L('У клані поки тільки ти.','You are the only clan member so far.'):L('Ти ще не в клані. Вступити можна в грі.','You are not in a clan yet. Join one in the game.'))
+    ]);
+    drawPick();
   };
-  window._comparePlayer=window.comparePlayer;
+  addEventListener('tb-lang',()=>{ circle=false; if(el('tab-search').style.display!=='none') loadCircle(); redraw(); });
 
   function buildCompare(p1,p2){
     const el=document.getElementById('compare-content');
@@ -446,6 +524,8 @@
       {label:'Вінрейт',v1:wr1,v2:wr2,fmt:v=>v+'%'},
       {label:'Боїв',v1:p1.battles||0,v2:p2.battles||0,fmt:v=>v.toLocaleString()},
       {label:'Перемог',v1:p1.wins||0,v2:p2.wins||0,fmt:v=>v.toLocaleString()},
+      {label:'Урон за бій',v1:p1.battles>0?Math.round((p1.totalDamage||0)/p1.battles):0,v2:p2.battles>0?Math.round((p2.totalDamage||0)/p2.battles):0,fmt:v=>v.toLocaleString()},
+      {label:'Знищено за бій',v1:p1.battles>0?Math.round(100*(p1.kills||0)/p1.battles)/100:0,v2:p2.battles>0?Math.round(100*(p2.kills||0)/p2.battles)/100:0,fmt:v=>v.toFixed(2)},
       {label:'Знищено',v1:p1.kills||0,v2:p2.kills||0,fmt:v=>v.toLocaleString()},
       {label:'Урон',v1:p1.totalDamage||0,v2:p2.totalDamage||0,fmt:v=>Math.round(v/1000)+'K'},
       {label:'Легенда',v1:ll1.level,v2:ll2.level,fmt:v=>'⚡ '+v},
@@ -693,6 +773,26 @@
   .sr-compare{font-size:15px;color:var(--steel);padding:4px 8px;border:1px solid var(--border);flex-shrink:0;transition:all .2s;}
   .search-result-row:hover .sr-compare{border-color:var(--gold);color:var(--gold);}
   .search-loading,.search-empty{padding:20px;text-align:center;font-size:16px;color:var(--dim);background:var(--surface);}
+  .search-wrap .search-input{min-width:0;}
+  .pr-row{display:flex;align-items:stretch;background:var(--surface);}
+  .pr-open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+  .pr-open:hover{background:var(--card);}
+  .pr-open .sr-nick,.pr-open .sr-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pr-open em{font-style:normal;color:var(--gold);font-size:15px;}
+  .pr-num{width:92px;flex-shrink:0;text-align:right;font-size:14px;line-height:1.25;color:var(--dim);}
+  .pr-num b{display:block;font-family:var(--font-d);font-size:21px;color:var(--text);font-variant-numeric:tabular-nums;}
+  .pr-cmp{width:112px;flex-shrink:0;background:none;border:0;border-left:1px solid var(--border);color:var(--gold);font:inherit;font-size:15px;cursor:pointer;}
+  .pr-cmp:hover{background:var(--card);} .pr-cmp.on{background:var(--gold);color:var(--bg);}
+  .pr-open:focus-visible,.pr-cmp:focus-visible,.pick-box button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;}
+  .pick-box{display:flex;align-items:center;gap:10px;margin:18px 0;padding:12px;background:var(--surface);border:1px solid var(--border);position:sticky;bottom:0;z-index:5;}
+  .pick-slot{flex:1;min-width:0;padding:10px 12px;border:1px dashed var(--border);background:none;color:var(--dim);font:inherit;font-size:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pick-slot.full{border:1px solid var(--gold);color:#fff;cursor:pointer;} .pick-slot i{font-style:normal;color:var(--dim);margin-left:8px;}
+  .pick-vs{color:var(--dim);font-size:15px;}
+  .pick-go{padding:10px 18px;background:var(--gold);border:0;color:var(--bg);font-family:var(--font-d);font-size:20px;font-weight:700;cursor:pointer;} .pick-go:disabled{opacity:.35;cursor:not-allowed;}
+  #tab-compare,#player-card{scroll-margin-top:140px;} #tab-compare .cmp-header{flex-direction:row;gap:24px;}
+  .pl-card{margin:18px 0;padding:16px;border:1px solid var(--gold);background:var(--surface);}
+  #tab-search h2.part small{font-size:16px;color:var(--dim);font-weight:400;}
+  @media(max-width:640px){ .pr-num{display:none;} .pr-num:nth-of-type(3){display:block;width:70px;} .pr-open{gap:10px;padding:10px;} .pr-cmp{width:92px;} .pick-box{flex-wrap:wrap;} .pick-slot{flex:1 1 35%;} .pick-go{width:100%;} }
   .cmp-header{display:flex;align-items:center;justify-content:center;gap:32px;margin-bottom:24px;}
   .cmp-player{text-align:center;}
   .cmp-avatar{width:60px;height:60px;background:var(--border);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:36px;font-weight:700;color:var(--gold);margin:0 auto 8px;}
@@ -922,7 +1022,7 @@
         <div class="side-nav-item" data-tab="inventory" onclick="showTab('inventory')"><span data-t="nav.inventory">Інвентар</span></div>
         <div class="side-nav-item" data-tab="legend" onclick="showTab('legend')"><span data-t="nav.legend">Легенда</span></div>
         <div class="side-nav-item" data-tab="promo" onclick="showTab('promo')"><span data-t="nav.promo">Промокод</span></div>
-        <div class="side-nav-item" data-tab="search" onclick="showTab('search')"><span data-t="nav.search">Пошук гравців</span></div>
+        <div class="side-nav-item" data-tab="search" onclick="showTab('search')"><span data-t="nav.search">Гравці</span></div>
         <div class="side-nav-item" data-tab="compare" onclick="showTab('compare')"><span data-t="nav.compare">Порівняння</span></div>
         <div class="side-nav-item" data-tab="clan" onclick="showTab('clan')"><span data-t="nav.clan">Клан</span></div>
         <div class="side-nav-item" data-tab="warzone" onclick="showTab('warzone')"><span>Зона бойових дій</span></div>
@@ -1115,12 +1215,18 @@
 
       <!-- SEARCH -->
       <div id="tab-search" class="content-panel" style="display:none">
-        <div class="panel-title">Пошук гравців</div>
-        <div class="search-wrap">
-          <input class="search-input" id="search-input" type="text" placeholder="Введи нікнейм..." maxlength="32" onkeydown="if(event.key==='Enter') searchPlayer()">
-          <button class="search-btn" id="search-btn" onclick="searchPlayer()">Знайти</button>
-        </div>
-        <div class="search-results" id="search-results"></div>
+        <div class="panel-title" data-t="nav.search">Гравці</div>
+        <form class="search-wrap" role="search" onsubmit="event.preventDefault();searchPlayer()">
+          <input class="search-input" id="search-input" type="search" aria-label="Нікнейм гравця" placeholder="Нікнейм гравця" maxlength="32" autocomplete="off" oninput="typePlayer()">
+          <button class="search-btn" id="search-btn" type="submit">Знайти</button>
+        </form>
+        <div class="search-results" id="search-results" aria-live="polite"></div>
+        <div class="pick-box"></div>
+        <div id="player-card" class="pl-card" hidden></div>
+        <h2 class="part"><span data-t="pl.friends">Друзі</span> <small id="friends-count"></small></h2>
+        <div class="search-results" id="my-friends"></div>
+        <h2 class="part"><span data-t="pl.clan">Соклани</span> <small id="clan-count"></small></h2>
+        <div class="search-results" id="my-clan"></div>
       </div>
 
       <!-- COMPARE -->
@@ -1129,7 +1235,8 @@
           <span>Порівняння гравців</span>
           <button onclick="resetCompare()" id="compare-reset-btn" style="display:none;padding:7px 14px;background:transparent;border:1px solid var(--red);color:#a05050;font-size:15px;cursor:pointer;transition:all .2s;" onmouseover="this.style.background='rgba(120,30,30,0.2)'" onmouseout="this.style.background='transparent'">Скинути</button>
         </div>
-        <div id="compare-content" style="color:var(--dim);font-size:16px;padding:20px;text-align:center">Знайди гравця у розділі «Пошук гравців» і натисни «Порівняти»</div>
+        <div class="pick-box"></div>
+        <div id="compare-content" style="color:var(--dim);font-size:16px;padding:20px;text-align:center">Вибери двох гравців у розділі «Гравці»: через пошук, серед друзів чи соклан.</div>
       </div>
 
       <!-- CLAN -->
@@ -1358,7 +1465,7 @@ function showTab(name){
 }
 
 function resetCompare(){
-  document.getElementById('compare-content').innerHTML='<div style="color:var(--dim);font-size:16px;padding:20px;text-align:center">Знайди гравця у розділі «Пошук гравців» і натисни «Порівняти →»</div>';
+  document.getElementById('compare-content').innerHTML='<div style="color:var(--dim);font-size:16px;padding:20px;text-align:center">Вибери двох гравців у розділі «Гравці»: через пошук, серед друзів чи соклан.</div>';
   document.getElementById('compare-reset-btn').style.display='none';
 }
 
@@ -1437,7 +1544,7 @@ window.buildLegend=function(totalDmg){
   }).join('');
 };
 
-let _currentUser=null;
+
 
 buildLegend(0);
 
@@ -2069,12 +2176,13 @@ function renderAchievements(){
 
 // I18N
 const PT={
-  uk:{'nav.home':'Головна','nav.stats':'Статистика','nav.cosmetics':'Косметика','nav.inventory':'Інвентар','nav.legend':'Легенда','nav.promo':'Промокод','nav.search':'Пошук гравців','nav.compare':'Порівняння','nav.clan':'Клан','nav.shop':'Поповнити','xp.label':'Досвід','btn.cosmetics':'Косметика та досягнення','btn.signout':'↩ Вийти з акаунту','res.balance':'Баланс','res.coins':'Монети','res.gold':'Золото','res.metal':'Метал','res.fuel':'Паливо','res.oil':'Нафта','panel.stats':'Бойова статистика','panel.legend':'Система «Легенда»','stat.battles':'Боїв','stat.winrate':'Вінрейт','stat.wins':'Перемог','stat.losses':'Поразок','stat.kills':'Знищено','stat.rating':'Рейтинг','stat.playtime':'Годин','stat.days':'Днів','sub.rating':'📈 Рейтинг','sub.dna':'🧬 ДНК гравця','sub.log':'⚔️ Бойовий журнал','sub.calendar':'📅 Активність','sub.season':'🏆 Сезон'},
-  en:{'nav.home':'Home','nav.stats':'Statistics','nav.cosmetics':'Cosmetics','nav.inventory':'Inventory','nav.legend':'Legend','nav.promo':'Promo Code','nav.search':'Player Search','nav.compare':'Compare','nav.clan':'Clan','nav.shop':'Top Up','xp.label':'Experience','btn.cosmetics':'Cosmetics & Achievements','btn.signout':'↩ Sign Out','res.balance':'Balance','res.coins':'Coins','res.gold':'Gold','res.metal':'Metal','res.fuel':'Fuel','res.oil':'Oil','panel.stats':'Combat Statistics','panel.legend':'"Legend" System','stat.battles':'Battles','stat.winrate':'Winrate','stat.wins':'Wins','stat.losses':'Losses','stat.kills':'Destroyed','stat.rating':'Rating','stat.playtime':'Hours','stat.days':'Days','sub.rating':'📈 Rating','sub.dna':'🧬 Player DNA','sub.log':'⚔️ Battle Log','sub.calendar':'📅 Activity','sub.season':'🏆 Season'}
+  uk:{'nav.home':'Головна','nav.stats':'Статистика','nav.cosmetics':'Косметика','nav.inventory':'Інвентар','nav.legend':'Легенда','nav.promo':'Промокод','pl.friends':'Друзі','pl.clan':'Соклани','nav.search':'Гравці','nav.compare':'Порівняння','nav.clan':'Клан','nav.shop':'Поповнити','xp.label':'Досвід','btn.cosmetics':'Косметика та досягнення','btn.signout':'↩ Вийти з акаунту','res.balance':'Баланс','res.coins':'Монети','res.gold':'Золото','res.metal':'Метал','res.fuel':'Паливо','res.oil':'Нафта','panel.stats':'Бойова статистика','panel.legend':'Система «Легенда»','stat.battles':'Боїв','stat.winrate':'Вінрейт','stat.wins':'Перемог','stat.losses':'Поразок','stat.kills':'Знищено','stat.rating':'Рейтинг','stat.playtime':'Годин','stat.days':'Днів','sub.rating':'📈 Рейтинг','sub.dna':'🧬 ДНК гравця','sub.log':'⚔️ Бойовий журнал','sub.calendar':'📅 Активність','sub.season':'🏆 Сезон'},
+  en:{'nav.home':'Home','nav.stats':'Statistics','nav.cosmetics':'Cosmetics','nav.inventory':'Inventory','nav.legend':'Legend','nav.promo':'Promo Code','pl.friends':'Friends','pl.clan':'Clanmates','nav.search':'Players','nav.compare':'Compare','nav.clan':'Clan','nav.shop':'Top Up','xp.label':'Experience','btn.cosmetics':'Cosmetics & Achievements','btn.signout':'↩ Sign Out','res.balance':'Balance','res.coins':'Coins','res.gold':'Gold','res.metal':'Metal','res.fuel':'Fuel','res.oil':'Oil','panel.stats':'Combat Statistics','panel.legend':'"Legend" System','stat.battles':'Battles','stat.winrate':'Winrate','stat.wins':'Wins','stat.losses':'Losses','stat.kills':'Destroyed','stat.rating':'Rating','stat.playtime':'Hours','stat.days':'Days','sub.rating':'📈 Rating','sub.dna':'🧬 Player DNA','sub.log':'⚔️ Battle Log','sub.calendar':'📅 Activity','sub.season':'🏆 Season'}
 };
 let profileLang=localStorage.getItem('bt8bit_lang')||'uk';
 window.setProfileLang=function(l){
   profileLang=l;localStorage.setItem('bt8bit_lang',l);
+  dispatchEvent(new Event('tb-lang'));
   document.documentElement.lang=l==='uk'?'uk':'en';
   document.title=l==='en'?'Tanks Battles 3D — Cabinet':'Tanks Battles 3D — Особистий кабінет';
   document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(PT[l]&&PT[l][k]) el.textContent=PT[l][k];});
@@ -2086,6 +2194,7 @@ setProfileLang(profileLang);
 
 const _prevShowTab=window.showTab;
 window.showTab=function(name){
+  if(name==='search'||name==='compare') window.loadCircle?.();
   _prevShowTab(name);
   if(name==='inventory') loadInventoryFromFirebase();
   if(name==='cosmetics'){setTimeout(()=>{showCosTab('avatars');updatePreview();syncSidebarAvatar();},50);}
