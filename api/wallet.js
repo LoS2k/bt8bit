@@ -26,6 +26,9 @@ const DAILY = [[200, 2, 50], [300, 3, 75], [400, 5, 100], [500, 7, 150], [600, 1
 const ACH = { first_battle: [500, 50], battles_10: [2000, 200], battles_100: [15000, 1500], first_win: [1000, 100], wins_10: [5000, 500], kills_1: [500, 50], kills_50: [7000, 700], kills_100: [15000, 1500] };
 const QUEST = { play3: [200, 3], play5: [350, 5], play8: [500, 8], kill5: [250, 4], kill10: [400, 7], dmg5000: [300, 5], dmg12000: [500, 8], win2: [300, 5], win5: [550, 9], live2: [350, 6], live4: [600, 10], one2000: [350, 6], one4000: [600, 10], frag3: [450, 8], row2: [500, 9], row3: [800, 14] };
 const OPERATION = { 0: [2000, 0], 2: [3000, 0], 4: [0, 150], 5: [5000, 0], 7: [0, 100], 9: [30000, 500] };                     // сектор: кредити, золото
+// шість великих операцій (гра v82): нагороди секторів в усіх однакові, кожну можна забрати один раз
+const OPERATIONS2 = ['berlin', 'odesa', 'dnipro', 'desert', 'ardennes', 'normandy'];
+const OPERATION2 = { 0: [10000, 0], 2: [15000, 0], 4: [0, 300], 5: [25000, 0], 7: [0, 200], 9: [60000, 500] };
 const CHEST = [[2000, 10], [4000, 20], [8000, 40], [15000, 70], [30000, 120]];
 const SHOP_WEEK = { c: 35000, g: 1150, m: 2500 };             // усе, що можна купити за жетони клану за тиждень
 // Стеля на день. Чесний гравець сюди не дістає, а накрутка впирається
@@ -83,8 +86,8 @@ function audit(L, p, rows, now, hero) {
       if (recent(date(d)) && Object.hasOwn(QUEST, q) && Object.keys(L.once).filter(o => o.startsWith('quest:' + d)).length < 5 && once('quest:' + id)) { c = clip(r.c, QUEST[q][0]); g = clip(r.g, QUEST[q][1]); m = clip(r.m, QUEST[q][0] / 5); }
     }
     else if (k === 'op') {
-      const [s, sector] = id.split(':'), o = Object.hasOwn(OPERATION, sector) && OPERATION[sector];
-      if (o && /^[\w.-]{4,10}$/.test(s) && room(L.day, 'op', 10, 1) && once('op:' + id)) { c = clip(r.c, o[0]); g = clip(r.g, o[1]); }
+      const [s, sector] = id.split(':'), table = OPERATIONS2.includes(s) ? OPERATION2 : /^\d{4}-\d\d$/.test(s) ? OPERATION : {}, o = Object.hasOwn(table, sector) && table[sector];
+      if (o && room(L.day, 'op', 10, 1) && once('op:' + id)) { c = clip(r.c, o[0]); g = clip(r.g, o[1]); }
     }
     else if (k === 'clanchest') {
       const i = +id.split(':').pop();
@@ -110,7 +113,7 @@ function audit(L, p, rows, now, hero) {
     }
     for (const f of ['c', 'g', 'm', 'x']) if (r[f] > give[f] + 2) L.cut = (L.cut || 0) + 1;         // скільки разів довелося зрізати: видно, хто накручує
   }
-  for (const o in L.once) if (/^(daily|quest|chest|op):/.test(o) && L.once[o] < now - 120 * DAY) delete L.once[o];
+  for (const o in L.once) if (/^(daily|quest|chest|op:\d)/.test(o) && L.once[o] < now - 120 * DAY) delete L.once[o];
   return { sum, by };
 }
 

@@ -37,7 +37,7 @@
   <div class="pick" id="pick" role="group" aria-label="Танк"></div>
   <div class="stand">
     <div class="turn" id="turn" tabindex="0" role="slider" aria-label="Поворот танка" aria-valuemin="0" aria-valuemax="345" aria-valuenow="0"><canvas width="960" height="520"></canvas><p data-uk="Тягни, щоб повернути" data-en="Drag to turn">Тягни, щоб повернути</p></div>
-    <div class="card-t"><h3 id="t-name"></h3><p class="cl" id="t-class"></p><dl class="nums" id="t-nums"></dl><p style="margin:22px 0 0"><a class="btn blue" href="tanks.html" data-uk="Усі 15 танків" data-en="All 15 tanks">Усі 15 танків</a></p></div>
+    <div class="card-t"><h3 id="t-name"></h3><p class="cl" id="t-class"></p><dl class="nums" id="t-nums"></dl><p style="margin:22px 0 0"><a class="btn blue" href="tanks.html" data-uk="Усі 26 танків" data-en="All 26 tanks">Усі 26 танків</a></p></div>
   </div>
 </div></section>
 
@@ -62,17 +62,59 @@
   </div>
 </div></section>
 
+<section class="shots" id="shots"><div class="wrap">
+  <h2 data-uk="Кадри з гри" data-en="In the game">Кадри з гри</h2>
+  <p class="lead" data-uk="Зняті просто в грі." data-en="Taken straight from the game.">Зняті просто в грі.</p>
+  <div class="wall">
+    <a href="assets/shots/01.webp" data-uk-t="Постріл у великому місті" data-en-t="A shot in the big city"><img loading="lazy" src="assets/shots/01-s.webp" alt="Постріл у великому місті"></a>
+    <a href="assets/shots/02.webp" data-uk-t="Колона у Вроцлаві, 1945" data-en-t="A column in Wroclaw, 1945"><img loading="lazy" src="assets/shots/02-s.webp" alt="Колона у Вроцлаві, 1945"></a>
+    <a href="assets/shots/03.webp" data-uk-t="Зимова лісосмуга" data-en-t="Winter treeline"><img loading="lazy" src="assets/shots/03-s.webp" alt="Зимова лісосмуга"></a>
+    <a href="assets/shots/04.webp" data-uk-t="Снігопад на хуторі" data-en-t="Snowfall at the hamlet"><img loading="lazy" src="assets/shots/04-s.webp" alt="Снігопад на хуторі"></a>
+    <a href="assets/shots/05.webp" data-uk-t="Вулиця Одеси" data-en-t="A street in Odesa"><img loading="lazy" src="assets/shots/05-s.webp" alt="Вулиця Одеси"></a>
+    <a href="assets/shots/06.webp" data-uk-t="Піщана долина" data-en-t="Sand valley"><img loading="lazy" src="assets/shots/06-s.webp" alt="Піщана долина"></a>
+    <a href="assets/shots/07.webp" data-uk-t="Берлін, 1945" data-en-t="Berlin, 1945"><img loading="lazy" src="assets/shots/07-s.webp" alt="Берлін, 1945"></a>
+    <a href="assets/shots/08.webp" data-uk-t="Влучання" data-en-t="A direct hit"><img loading="lazy" src="assets/shots/08-s.webp" alt="Влучання"></a>
+    <a href="assets/shots/09.webp" data-uk-t="Край лісу" data-en-t="Edge of the forest"><img loading="lazy" src="assets/shots/09-s.webp" alt="Край лісу"></a>
+    <a href="assets/shots/10.webp" data-uk-t="Площа біля Оперного в Одесі" data-en-t="The Opera House square in Odesa"><img loading="lazy" src="assets/shots/10-s.webp" alt="Площа біля Оперного в Одесі"></a>
+  </div>
+  <div class="wall ui">
+    <a href="assets/shots/i-hangar.webp" data-uk-t="Ангар" data-en-t="Hangar"><img loading="lazy" src="assets/shots/i-hangar-s.webp" alt="Ангар"></a>
+    <a href="assets/shots/i-compare.webp" data-uk-t="Порівняння танків" data-en-t="Tank comparison"><img loading="lazy" src="assets/shots/i-compare-s.webp" alt="Порівняння танків"></a>
+    <a href="assets/shots/i-ops.webp" data-uk-t="Операція" data-en-t="Operation"><img loading="lazy" src="assets/shots/i-ops-s.webp" alt="Операція"></a>
+    <a href="assets/shots/i-odesa.webp" data-uk-t="Вибір сторони в Одесі" data-en-t="Choosing a side in Odesa"><img loading="lazy" src="assets/shots/i-odesa-s.webp" alt="Вибір сторони в Одесі"></a>
+  </div>
+</div></section>
+<dialog id="big"><img alt=""><p></p><button type="button" data-d="-1" aria-label="Попередній">‹</button><button type="button" data-d="1" aria-label="Наступний">›</button><button type="button" class="x" aria-label="Закрити">×</button></dialog>
+
 <section class="modes" id="modes"><div class="wrap">
-  <h2 data-uk="Сім способів воювати" data-en="Seven ways to fight">Сім способів воювати</h2>
+  <h2 data-uk="Тринадцять способів воювати" data-en="Thirteen ways to fight">Тринадцять способів воювати</h2>
   <ul class="mlist">
-    <li><h3 data-uk="5 на 5" data-en="5 v 5">5 на 5</h3><p data-uk="Короткі бої на вулицях Берліна. Кути, дворики, стрільба впритул." data-en="Short fights in the streets of Berlin. Corners, courtyards and close-range shots.">Короткі бої на вулицях Берліна. Кути, дворики, стрільба впритул.</p></li>
-    <li><h3 data-uk="10 на 10" data-en="10 v 10">10 на 10</h3><p data-uk="Великі мапи: пустеля й зима. Є де зайти з флангу та де поставити арту." data-en="Large desert and winter maps, with room to flank and room for artillery.">Великі мапи: пустеля й зима. Є де зайти з флангу та де поставити арту.</p></li>
-    <li><h3 data-uk="Звільнення Одеси" data-en="Liberation of Odesa">Звільнення Одеси</h3><p data-uk="Одні атакують місто, інші тримають оборону." data-en="One side attacks the city, the other holds it.">Одні атакують місто, інші тримають оборону.</p></li>
-    <li><h3 data-uk="Хвилі" data-en="Waves">Хвилі</h3><p data-uk="Ворог іде хвилями. Скільки протримаєшся?" data-en="The enemy comes in waves. How long can you hold?">Ворог іде хвилями. Скільки протримаєшся?</p></li>
-    <li><h3 data-uk="Взвод" data-en="Platoon">Взвод</h3><p data-uk="Запроси друзів і заходьте в бій однією командою." data-en="Invite friends and enter battle on the same team.">Запроси друзів і заходьте в бій однією командою.</p></li>
-    <li><h3 data-uk="Конвой" data-en="Convoy">Конвой</h3><p data-uk="Тестовий режим: колона, завдання на час і скриня в кінці." data-en="Test mode: a column, timed tasks and a chest at the end.">Тестовий режим: колона, завдання на час і скриня в кінці.</p></li>
-    <li><h3 data-uk="Полігон" data-en="Proving ground">Полігон</h3><p data-uk="Мішені, перешкоди й танки з міцністю. Перевір новий танк до бою." data-en="Targets, obstacles and tanks with health. Try a new tank before battle.">Мішені, перешкоди й танки з міцністю. Перевір новий танк до бою.</p></li>
+    <li><img loading="lazy" src="assets/shots/m-odesa.webp" width="800" height="450" alt=""><div><h3 data-uk="Звільнення Одеси" data-en="Liberation of Odesa">Звільнення Одеси</h3><p data-uk="Tiger I атакують місто, Т-34-85 тримають площу біля Оперного. Грай 10 на 10, проти хвиль ворога або взводом із трьох гравців. Сторону обираєш сам, танк дають на бій." data-en="Tiger I attack the city while T-34-85s hold the square by the Opera House. Play 10 v 10, against waves of enemies or as a platoon of three. You pick the side, and the tank is provided.">Tiger I атакують місто, Т-34-85 тримають площу біля Оперного. Грай 10 на 10, проти хвиль ворога або взводом із трьох гравців. Сторону обираєш сам, танк дають на бій.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-front.webp" width="800" height="450" alt=""><div><h3 data-uk="Фронт 1945" data-en="Front 1945">Фронт 1945</h3><p data-uk="15 на 15 на мапі півтора на півтора кілометра. Атака проходить три рубежі в Берліні або Вроцлаві, захист їх утримує. Тестовий режим." data-en="15 v 15 on a map 1.5 by 1.5 km. Attackers break through three lines in Berlin or Wroclaw while defenders hold them. Test mode.">15 на 15 на мапі півтора на півтора кілометра. Атака проходить три рубежі в Берліні або Вроцлаві, захист їх утримує. Тестовий режим.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-big.webp" width="800" height="450" alt=""><div><h3 data-uk="10 на 10" data-en="10 v 10">10 на 10</h3><p data-uk="Піщана долина, зимова лісосмуга, велике місто й засніжений перевал. До кілометра завширшки: є де обійти з флангу й поставити арту." data-en="Sand valley, winter treeline, a big city and a snowy pass, up to a kilometre wide. Room to flank and room for artillery.">Піщана долина, зимова лісосмуга, велике місто й засніжений перевал. До кілометра завширшки: є де обійти з флангу й поставити арту.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-mid.webp" width="800" height="450" alt=""><div><h3 data-uk="8 на 8" data-en="8 v 8">8 на 8</h3><p data-uk="Бархани та заводські квартали, мапи 800 на 800 метрів." data-en="Dunes and a factory district on 800 by 800 metre maps.">Бархани та заводські квартали, мапи 800 на 800 метрів.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-small.webp" width="800" height="450" alt=""><div><h3 data-uk="5 на 5" data-en="5 v 5">5 на 5</h3><p data-uk="До семи хвилин на чотирьох невеликих мапах: руїни Берліна, оаза, старе місто, зимовий хутір." data-en="Up to seven minutes on four small maps: Berlin ruins, an oasis, an old town and a winter hamlet.">До семи хвилин на чотирьох невеликих мапах: руїни Берліна, оаза, старе місто, зимовий хутір.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-siege.webp" width="800" height="450" alt=""><div><h3 data-uk="Облога" data-en="Siege">Облога</h3><p data-uk="5 на 5, одне життя на раунд. Атака захоплює базу A або B, потім команди міняються ролями. Тестовий режим." data-en="5 v 5, one life per round. Attackers take base A or B, then the teams swap roles. Test mode.">5 на 5, одне життя на раунд. Атака захоплює базу A або B, потім команди міняються ролями. Тестовий режим.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-conflict.webp" width="800" height="450" alt=""><div><h3 data-uk="Конфлікт" data-en="Conflict">Конфлікт</h3><p data-uk="7 на 7 за точки A, B і C. Можна зайти взводом до трьох, танк IX або X рівня дають на бій. Тестовий режим." data-en="7 v 7 for points A, B and C. Bring a platoon of up to three; a tier IX or X tank is provided. Test mode.">7 на 7 за точки A, B і C. Можна зайти взводом до трьох, танк IX або X рівня дають на бій. Тестовий режим.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-raid.webp" width="800" height="450" alt=""><div><h3 data-uk="Наліт клану" data-en="Clan raid">Наліт клану</h3><p data-uk="До п'яти людей клану захоплюють три склади під охороною. Потім виїжджає командир, і його треба знищити до кінця часу." data-en="Up to five clanmates capture three guarded depots. Then the commander rolls out, and you have to destroy him before time runs out.">До п'яти людей клану захоплюють три склади під охороною. Потім виїжджає командир, і його треба знищити до кінця часу.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-duel.webp" width="800" height="450" alt=""><div><h3 data-uk="Дуель 1 на 1" data-en="Duel 1 v 1">Дуель 1 на 1</h3><p data-uk="Площа з фонтаном і однаковий танк дня в обох. Розминка перед недільним турніром." data-en="A fountain square and the same tank of the day for both. A warm-up for the Sunday cup.">Площа з фонтаном і однаковий танк дня в обох. Розминка перед недільним турніром.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-convoy.webp" width="800" height="450" alt=""><div><h3 data-uk="Конвой" data-en="Convoy">Конвой</h3><p data-uk="Проведи вантажівки через Одесу: п'ять завдань на час, зірки за швидкість і скриня в кінці. Тестовий режим." data-en="Escort trucks through Odesa: five timed tasks, stars for speed and a chest at the end. Test mode.">Проведи вантажівки через Одесу: п'ять завдань на час, зірки за швидкість і скриня в кінці. Тестовий режим.</p></div></li>
+    <li><img loading="lazy" src="assets/shots/m-ranked.webp" width="800" height="450" alt=""><div><h3 data-uk="Рангові бої" data-en="Ranked battles">Рангові бої</h3><p data-uk="5 на 5 поодинці, десять рангів. Сезон триває місяць, найкращі стоять у таблиці." data-en="Solo 5 v 5, ten ranks. A season lasts a month, and the best are on the leaderboard.">5 на 5 поодинці, десять рангів. Сезон триває місяць, найкращі стоять у таблиці.</p></div></li>
   </ul>
+  <div class="mmore"><div><h3 data-uk="Тренувальна кімната" data-en="Training room">Тренувальна кімната</h3><p data-uk="Збір за кодом, до 10 на 10, без витрат палива." data-en="Gather by code, up to 10 v 10, no fuel spent.">Збір за кодом, до 10 на 10, без витрат палива.</p></div><div><h3 data-uk="Полігон" data-en="Proving ground">Полігон</h3><p data-uk="Мішені й танки з міцністю. Будь-який танк гри безкоштовно." data-en="Targets and tanks with health. Any tank in the game for free.">Мішені й танки з міцністю. Будь-який танк гри безкоштовно.</p></div></div>
+</div></section>
+
+<section class="ops" id="operations"><div class="wrap">
+  <h2 data-uk="Шість операцій" data-en="Six operations">Шість операцій</h2>
+  <p class="lead" data-uk="У кожній десять секторів. Просувай фронт боями й виконуй завдання сектора: за це дають кредити, золото й припаси. За останній сектор отримаєш прикрасу для свого ангара, якої немає ні в магазині, ні в контейнерах. Часу скільки завгодно." data-en="Each one has ten sectors. Push the front with battles and complete the sector task for credits, gold and supplies. The last sector gives a decoration for your hangar that no shop or container has. Take as long as you like.">У кожній десять секторів. Просувай фронт боями й виконуй завдання сектора: за це дають кредити, золото й припаси. За останній сектор отримаєш прикрасу для свого ангара, якої немає ні в магазині, ні в контейнерах. Часу скільки завгодно.</p>
+  <div class="prizes">
+    <figure><img loading="lazy" src="assets/prizes/gate.webp" width="460" height="460" alt="Бранденбурзька брама"><figcaption><h3 data-uk="Дорога на Берлін" data-en="Road to Berlin">Дорога на Берлін</h3><p data-uk="Бранденбурзька брама" data-en="Brandenburg Gate">Бранденбурзька брама</p></figcaption></figure>
+    <figure><img loading="lazy" src="assets/prizes/lighthouse.webp" width="460" height="460" alt="Одеський маяк"><figcaption><h3 data-uk="Звільнення Одеси" data-en="Liberation of Odesa">Звільнення Одеси</h3><p data-uk="Одеський маяк" data-en="Odesa lighthouse">Одеський маяк</p></figcaption></figure>
+    <figure><img loading="lazy" src="assets/prizes/bell.webp" width="460" height="460" alt="Дніпровський дзвін"><figcaption><h3 data-uk="Битва за Дніпро" data-en="Battle of the Dnipro">Битва за Дніпро</h3><p data-uk="Дніпровський дзвін" data-en="Dnipro bell">Дніпровський дзвін</p></figcaption></figure>
+    <figure><img loading="lazy" src="assets/prizes/palm.webp" width="460" height="460" alt="Золота пальма"><figcaption><h3 data-uk="Піски Африки" data-en="Sands of Africa">Піски Африки</h3><p data-uk="Золота пальма" data-en="Golden palm">Золота пальма</p></figcaption></figure>
+    <figure><img loading="lazy" src="assets/prizes/icetank.webp" width="460" height="460" alt="Крижаний танк"><figcaption><h3 data-uk="Зима в Арденнах" data-en="Winter in the Ardennes">Зима в Арденнах</h3><p data-uk="Крижаний танк" data-en="Ice tank">Крижаний танк</p></figcaption></figure>
+    <figure><img loading="lazy" src="assets/prizes/anchor.webp" width="460" height="460" alt="Якір десанту"><figcaption><h3 data-uk="Висадка в Нормандії" data-en="Normandy Landings">Висадка в Нормандії</h3><p data-uk="Якір десанту" data-en="Landing anchor">Якір десанту</p></figcaption></figure>
+  </div>
 </div></section>
 
 <section><div class="wrap">
@@ -83,8 +125,21 @@
     <article><img loading="lazy" alt="" width="92" height="92" src="assets/icons/menu_clans.webp"><h3 data-uk="Клани" data-en="Clans">Клани</h3><p data-uk="Спільні завдання, резерви, магазин і чат." data-en="Shared tasks, reserves, a shop and chat.">Спільні завдання, резерви, магазин і чат.</p></article>
     <article><img loading="lazy" alt="" width="92" height="92" src="assets/icons/skill_camo.webp"><h3 data-uk="Засвіт і маскування" data-en="Spotting and camouflage">Засвіт і маскування</h3><p data-uk="Ворог бачить тебе за висотою силуету. Низький танк ховається краще." data-en="You are spotted by the height of your silhouette. A low tank hides better.">Ворог бачить тебе за висотою силуету. Низький танк ховається краще.</p></article>
     <article><img loading="lazy" alt="" width="92" height="92" src="assets/icons/menu_history.webp"><h3 data-uk="Повтори боїв" data-en="Battle replays">Повтори боїв</h3><p data-uk="Гра зберігає останні 20 боїв. Передивись, звідки прилетіло." data-en="The game keeps your last 20 battles. Watch where that shot came from.">Гра зберігає останні 20 боїв. Передивись, звідки прилетіло.</p></article>
-    <article><img loading="lazy" alt="" width="92" height="92" src="assets/icons/menu_achievements.webp"><h3 data-uk="Завдання й нагороди" data-en="Tasks and rewards">Завдання й нагороди</h3><p data-uk="Щоденні завдання, досягнення та бойовий пропуск." data-en="Daily tasks, achievements and a battle pass.">Щоденні завдання, досягнення та бойовий пропуск.</p></article>
+    <article><img loading="lazy" alt="" width="92" height="92" src="assets/icons/menu_achievements.webp"><h3 data-uk="Завдання й нагороди" data-en="Tasks and rewards">Завдання й нагороди</h3><p data-uk="Щоденні й тижневі завдання, шість довгих операцій і досягнення." data-en="Daily and weekly tasks, six long operations and achievements.">Щоденні й тижневі завдання, шість довгих операцій і досягнення.</p></article>
   </div>
+</div></section>
+
+<section class="fresh" id="new"><div class="wrap">
+  <h2 data-uk="Що нового" data-en="What is new">Що нового</h2>
+  <p class="lead" data-uk="Це вийде з наступним оновленням гри. Стан на 2 січня 2027 року." data-en="Coming with the next game update. As of 2 January 2027.">Це вийде з наступним оновленням гри. Стан на 2 січня 2027 року.</p>
+  <dl>
+    <div><dt data-uk="Великі мапи" data-en="Large maps">Великі мапи</dt><dd data-uk="Десять нових мап: від площі на дуель до Берліна на півтора кілометра. Дерева, паркани й стіни ламаються." data-en="Ten new maps, from a duel square to a 1.5 km Berlin. Trees, fences and walls break.">Десять нових мап: від площі на дуель до Берліна на півтора кілометра. Дерева, паркани й стіни ламаються.</dd></div>
+    <div><dt data-uk="Ще 11 танків" data-en="11 more tanks">Ще 11 танків</dt><dd data-uk="ІС-2, ІС-3, ІСУ-152, Panther, Tiger II, StuG III, KPz 70, два M60, XM8 і M8 AGS." data-en="IS-2, IS-3, ISU-152, Panther, Tiger II, StuG III, KPz 70, two M60s, XM8 and M8 AGS.">ІС-2, ІС-3, ІСУ-152, Panther, Tiger II, StuG III, KPz 70, два M60, XM8 і M8 AGS.</dd></div>
+    <div><dt data-uk="Порівняння" data-en="Comparison">Порівняння</dt><dd data-uk="У грі можна покласти поруч два танки, а в кабінеті на сайті двох гравців: друзів, соклан чи будь-кого з пошуку." data-en="Put two tanks side by side in the game, and two players side by side in your account on the site: friends, clanmates or anyone you find.">У грі можна покласти поруч два танки, а в кабінеті на сайті двох гравців: друзів, соклан чи будь-кого з пошуку.</dd></div>
+    <div><dt data-uk="Одеса з обох сторін" data-en="Odesa from both sides">Одеса з обох сторін</dt><dd data-uk="Атакувати тепер можна в усіх форматах, а захисники з'являються за площею." data-en="You can now attack in every format, and defenders start behind the square.">Атакувати тепер можна в усіх форматах, а захисники з'являються за площею.</dd></div>
+    <div><dt data-uk="Чат" data-en="Chat">Чат</dt><dd data-uk="В ангарі видно останнє повідомлення й скільки ти пропустив. Між повідомленнями пауза 5 секунд." data-en="The hangar shows the latest message and how many you missed. There is a 5-second pause between messages.">В ангарі видно останнє повідомлення й скільки ти пропустив. Між повідомленнями пауза 5 секунд.</dd></div>
+    <div><dt data-uk="Чесна гра" data-en="Fair play">Чесна гра</dt><dd data-uk="Нагороди перераховує сервер, а сервер бою ховає ворогів, яких ти ще не виявив." data-en="The server checks every reward, and the battle server hides enemies you have not spotted.">Нагороди перераховує сервер, а сервер бою ховає ворогів, яких ти ще не виявив.</dd></div>
+  </dl>
 </div></section>
 
 <section class="top10" id="rating"><div class="wrap">

@@ -54,3 +54,17 @@
   const all = () => { card(); lists(); shot(); };
   addEventListener('tb-lang', all); all();
 })();
+
+// Кадри з гри: перегляд на весь екран, стрілки й свайп
+(() => {
+  const box = document.getElementById('big'), all = [...document.querySelectorAll('.wall a')];
+  if (!box?.showModal) return;
+  const img = box.querySelector('img'), note = box.querySelector('p');
+  let at = 0, x = null;
+  const show = i => { at = (i + all.length) % all.length; const a = all[at], text = tbLang() === 'en' ? a.dataset.enT : a.dataset.ukT; img.src = a.href; img.alt = text; note.textContent = text; };
+  all.forEach((a, i) => a.onclick = e => { e.preventDefault(); show(i); box.showModal(); });
+  box.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.d) show(at + +b.dataset.d); else if (b || e.target === box) box.close(); };
+  box.onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
+  box.onpointerdown = e => x = e.clientX;
+  box.onpointerup = e => { if (x !== null && Math.abs(e.clientX - x) > 60) show(at + (e.clientX < x ? 1 : -1)); x = null; };
+})();
